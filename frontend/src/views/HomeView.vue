@@ -1,17 +1,16 @@
 <template>
   <div class="home">
-    <Svgs />
+    <SvgGallery />
   </div>
 </template>
 
 <script>
-// @ is an alias to /src
-import Svgs from '../components/Svgs.vue';
+import SvgGallery from '../components/SvgGallery.vue';
 
 export default {
   name: 'HomeView',
   components: {
-    Svgs,
+    SvgGallery,
   },
 };
 </script>

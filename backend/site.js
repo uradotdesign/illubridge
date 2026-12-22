@@ -39,7 +39,7 @@ function site(app, Svg, publicDir, siteUrl) {
   });
   app.use('/assets', express.static(path.join(publicDir, 'assets'), { maxAge: '1y', immutable: true }));
   function sendPage(req, res, item = null, status = 200) {
-    const meta = metadata(req.path, item, origin, !!(req.query.art || req.query.q || req.query.topic));
+    const meta = metadata(req.path, item, origin, !!(req.query.art || req.query.q || req.query.topic || req.query.view));
     res.status(status).type('html').send(shell.replace(/<title>.*?<\/title>/, () => renderHead(meta)));
   }
   app.get([...Object.keys(pages), '/index.html'], (req, res) => {

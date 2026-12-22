@@ -10,7 +10,7 @@ function update(selector, tag, attributes) {
 }
 
 export function setHead(route, item = null, unavailable = false) {
-  const meta = metadata(route.path, item, origin, !!(route.query.q || route.query.art || route.query.topic), unavailable);
+  const meta = metadata(route.path, item, origin, !!(route.query.q || route.query.art || route.query.topic || route.query.view), unavailable);
   document.title = meta.title;
   update('link[rel=canonical]', 'link', { rel: 'canonical', href: meta.canonical });
   for (const [name, content] of Object.entries(meta.tags)) {

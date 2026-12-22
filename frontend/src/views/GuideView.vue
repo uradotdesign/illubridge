@@ -28,8 +28,10 @@ onMounted(async () => {
       <p><strong>PNG</strong> works in slide decks and documents. For a 600-pixel space on a high-density display, export at 1200 pixels wide. Choose a solid background if transparency would hide the outlines.</p>
       <h2>Collect and credit</h2>
       <p>Bookmark illustrations, then open <RouterLink to="/saved">Saved</RouterLink> to download the set with a credits file. Check the license for each item before sharing it. Bookmarks live in this browser.</p>
-      <h2>Share a pack</h2>
+      <h2>Build and share a pack</h2>
       <p>Start with a <RouterLink to="/packs">themed pack</RouterLink> or <RouterLink to="/packs/new">choose from your bookmarks</RouterLink>. Use the checkboxes to pick artwork. Open any preview to inspect the details without changing the selection.</p>
+      <p>Choose Save pack to keep your selection and color in <RouterLink to="/packs?view=mine">My packs</RouterLink>. Reopen it to change its name, add bookmarks or refine the selection. Choose Update pack to keep your changes.</p>
+      <p>Download ZIP exports editable SVGs. Use the arrow beside it to choose PNG, set a width and preview the background for the whole pack.</p>
       <p>Copy link includes the selected artwork IDs and accent color. Anyone with the link can see that selection. The link loads current artwork, so edits and removals affect what recipients see. Download a ZIP to keep a copy of the files as they are today.</p>
       <h2>Prepare a new SVG</h2>
       <p>Editors can <RouterLink to="/manage">upload artwork</RouterLink> with a write token. Outline text, remove scripts and external images, and apply fills and strokes directly to paths. Use <code>#ff6037</code> in the source for editable color.</p>

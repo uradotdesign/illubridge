@@ -8,7 +8,7 @@ export function notify(message) {
   timeout = setTimeout(() => { notice.value = ''; }, 3000);
 }
 
-function preference(name, fallback, valid) {
+export function preference(name, fallback, valid) {
   const key = 'illubridge:' + name;
   const state = ref(fallback);
   let syncing = false;

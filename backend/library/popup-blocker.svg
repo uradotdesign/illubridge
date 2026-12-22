@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#202020"/></pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#202020" stroke-width="2"/></pattern>
+  </defs>
+  <g stroke="#202020" stroke-width="3.4" fill="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="106" y="32" width="173" height="119" rx="12" fill="#202020"/>
+    <rect x="76" y="56" width="177" height="118" rx="12" fill="url(#hatch)"/>
+    <rect x="43" y="82" width="178" height="123" rx="14"/>
+    <path d="M43 117V96q0-14 14-14h150q14 0 14 14v21Z" fill="#ff6037"/>
+    <path d="M191 94l11 11m0-11-11 11M60 99h1m14 0h1m14 0h1" stroke-width="5"/>
+    <path d="M74 146h75m-75 18h83m-83 18h47"/>
+    <circle cx="246" cy="157" r="68" fill="#202020"/><circle cx="252" cy="151" r="68" fill="#ff6037"/>
+    <g transform="rotate(-24 252 151)"><rect x="206" y="138" width="92" height="26" rx="6"/></g>
+    <path transform="translate(50 46) scale(0.69)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(306 53) scale(0.85)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(156 223) scale(0.5)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+  </g>
+</svg>

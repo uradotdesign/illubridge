@@ -1,6 +1,26 @@
 // Shared with the Express host so each pack has a stable URL and metadata.
 export const packs = [
   {
+    slug: 'identity', title: 'Account access', paper: '#e8e5fb',
+    description: 'Explain sign-in options with a fingerprint scan, access badge, PIN pad and account recovery tools.',
+    keys: ['access-pass', 'fingerprint', 'pin-pad', 'password-manager', 'security-key', 'account-recovery'],
+  },
+  {
+    slug: 'home', title: 'Smart home', paper: '#f9e9ce',
+    description: 'Map out a connected home with speakers, doorbells, lighting and the network that ties them together.',
+    keys: ['smart-speaker', 'video-doorbell', 'connected-light', 'secure-network', 'firewall', 'system-update'],
+  },
+  {
+    slug: 'files', title: 'Data protection', paper: '#dceeea',
+    description: 'Follow a file from a private inbox to a locked folder, a database or an archive.',
+    keys: ['archive-box', 'locked-folder', 'database', 'file-shredding', 'data-vault', 'encrypted-mail'],
+  },
+  {
+    slug: 'browsing', title: 'Everyday browsing', paper: '#f9e2df',
+    description: 'Show how reader mode, pop-up controls and quiet hours change the experience of browsing the web.',
+    keys: ['focus-mode', 'reader-mode', 'popup-blocker', 'private-browsing', 'malware', 'screen-time'],
+  },
+  {
     slug: 'travel', title: 'Travel essentials', paper: '#fae7da',
     description: 'Plan a travel checklist with artwork for identity checks, luggage tracking and getting online away from home.',
     keys: ['travel-id', 'bag-tracker', 'pocket-router', 'location-pin', 'public-wifi', 'device-lock'],

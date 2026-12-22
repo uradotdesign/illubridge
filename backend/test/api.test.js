@@ -110,7 +110,7 @@ test('frontend host returns page metadata, canonical URLs and a public sitemap',
   assert.equal((await request('/illustrations/missing')).status, 404);
   assert.equal((await request('/unknown')).status, 404);
   assert.ok((await (await request('/guide/')).text()).includes('rel="canonical" href="https://example.test/guide"'));
-  for (const url of ['/saved', '/manage', '/?q=abc', '/packs/new', '/packs/shared']) {
+  for (const url of ['/saved', '/manage', '/?q=abc', '/packs/new', '/packs/shared', '/packs/mine', '/packs?view=mine']) {
     assert.ok((await (await request(url)).text()).includes('noindex,follow'));
   }
   assert.ok((await (await request('/robots.txt')).text()).includes('Sitemap: https://example.test/sitemap.xml'));
@@ -118,7 +118,7 @@ test('frontend host returns page metadata, canonical URLs and a public sitemap',
   for (const url of ['/guide', '/packs', '/packs/travel', '/illustrations/mail', '/illustrations/' + id]) {
     assert.ok(sitemap.includes('<loc>https://example.test' + url + '</loc>'));
   }
-  assert.doesNotMatch(sitemap, /manage|saved|packs\/(new|shared)/);
+  assert.doesNotMatch(sitemap, /manage|saved|packs\/(new|shared|mine)/);
 });
 
 test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, async t => {
@@ -161,8 +161,16 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
   assert.equal(count, entries.length);
   const { packs } = require('../../frontend/src/packs.js');
   const keys = packs.flatMap(pack => pack.keys);
-  const packItems = await catalog('keys=' + keys.join(','));
-  assert.deepEqual(new Set(packItems.items.map(item => item.key)), new Set(keys));
+  assert.deepEqual([...keys].sort(), entries.map(item => item.key).sort());
+  const directory = await (await request('/svgs/packs')).json();
+  assert.equal(directory.artwork.length, packs.length * 3);
+  assert.deepEqual(directory.groups.flatMap(group => group.items.map(item => item.key)), keys);
+  for (const group of directory.groups) {
+    assert.ok(group.items.every(item => !item.svg));
+    const result = await catalog('keys=' + group.items.map(item => item.key).join(','));
+    assert.equal(result.total, group.items.length);
+    assert.ok(group.items.slice(0, 3).every(item => directory.artwork.some(cover => cover.key === item.key)));
+  }
   assert.equal((await catalog('keys=travel-id,travel-id,missing')).total, 1);
   assert.equal((await catalog('page=2')).items.length, Math.min(entries.length, 24));
   for (const entry of entries) {

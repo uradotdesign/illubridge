@@ -64,6 +64,13 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit
       - run: npm run lint
       - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Install Chromium system dependencies
+        run: npx playwright install-deps chromium
+      - name: Download Chromium headless shell
+        run: |
+          if ! timeout 120s npx playwright install --only-shell chromium; then
+            echo "::warning::Retrying the browser download once"
+            npx playwright install --only-shell chromium
+          fi
       - run: npm test
       - run: npm audit --audit-level=high

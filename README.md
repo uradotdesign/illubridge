@@ -1,6 +1,6 @@
 # Illubridge
 
-Illubridge displays SVG illustrations stored in MongoDB. The Vue gallery reads from an Express API.
+Illubridge is a searchable digital security illustration library built with Vue, Express and MongoDB. Browse topic collections, change the shared accent color, copy an SVG, or download it as a transparent PNG. Bookmarks live in the current browser and can be exported together as a ZIP with credits.
 
 ## Local development
 
@@ -10,6 +10,7 @@ From `backend/`, copy `.env.example` to `.env` and run
 
 ```sh
 npm ci
+npm run seed
 npm run dev
 ```
 
@@ -22,29 +23,49 @@ npm run dev
 
 Visit the URL printed by Vite. The development server proxies `/svgs` to port 3000. If you change the backend port, update the proxy in `frontend/vite.config.js` too. The existing `npm run serve` command still starts Vite.
 
+The optional seed command adds the 12 original SVGs in `backend/library` to the configured database. It only inserts missing keys, preserving edits and unrelated records. Running it after deleting a starter illustration restores that illustration. These files are a new collection, separate from the old hosted database.
+
+## Library controls
+
+- Press `/` to search titles, descriptions, tags and topics. Search terms, sorting and topic filters persist in the URL.
+- Open a card and use the arrow keys to browse the loaded results. Escape closes the preview. Copy link includes the current accent color.
+- Bookmark up to 100 illustrations per browser. Download all exports the saved set, including items outside the current filter. Preview-only files are excluded.
+- In `/manage`, select a static SVG, enter a title and topic, and add tags, alt text, creator and license details. The editor uses the server write token entered for this session. It does not persist that token in browser storage. Use HTTPS outside localhost.
+- Use `#ff6037` for editable accents in the source artwork. Use presentation attributes instead of CSS classes, embed a viewBox, and convert fonts to outlines. Only a static subset of SVG is accepted. The editor limits files to 250 KiB within the 256 KiB request limit.
+- Confirm distribution rights and set each illustration’s license before public release. The starter set has no assigned license.
+
 ## Configuration and rollout
 
 - Set `MONGODB_URI` in the backend environment, including the intended database name. Revoke the credential committed in earlier revisions before deploying. Removing it from the current source leaves it in Git history.
 - Leave `SVG_WRITE_TOKEN` empty for read-only operation. To enable changes, generate a long random secret and send it as a bearer token from a trusted client over HTTPS. Keep it out of the frontend and all public build variables. Reads are public.
-- Run `npm start` in `backend/` and serve the output of `npm run build` in `frontend/`. Route `/svgs` and its subpaths to the backend on the same origin before applying the SPA fallback to `index.html`. The gallery uses data URLs for images. Allow `data:` in the site's `img-src` policy.
+- For a single server, run `npm run build` in `frontend/`, set `SERVE_FRONTEND=true` in the backend environment, then run `npm start` in `backend/`. Set `HOST=127.0.0.1` for local access or a local reverse proxy.
+- For separate hosting, serve `frontend/dist` with an SPA fallback and route `/svgs` and its subpaths to Express on the same origin. The gallery uses data URLs for images. Allow `data:` in the site's `img-src` policy.
 - The API accepts XML documents with an SVG root and no doctype. Treat all returned markup as untrusted. Render it as an image and avoid inserting it into the page as HTML. See [SVG as an image](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image).
 
 ## API
 
 | Method | Path | Result |
 | --- | --- | --- |
+| GET | `/healthz` | Database readiness, 200 or 503 |
+| GET | `/svgs/catalog` | Search results with total count and available topics |
+| GET | `/svgs/topics` | Topic covers and counts |
 | GET | `/svgs` | Up to 24 documents ordered by ascending MongoDB ID |
 | GET | `/svgs/get/:id` | One document |
 | POST | `/svgs/new` | Created document, status 201 |
 | PUT | `/svgs/update/:id` | Updated document |
 | DELETE | `/svgs/delete/:id` | Deleted document |
 
-When the list response includes `X-Next-Cursor`, request `/svgs?after=<cursor>` to continue. Clients that assumed a single unbounded response must follow this header.
+The catalog accepts `q`, `category`, `sort` (featured, newest or title), `page` (starting at 1) and `ids` (up to 100 comma-separated MongoDB IDs). Results include at most 24 items. The separate `/svgs` list retains its cursor API. When that response includes `X-Next-Cursor`, request `/svgs?after=<cursor>` to continue.
 
 All writes require `Authorization: Bearer <token>`. POST and PUT require `Content-Type: application/json` with a body up to 256 KiB, for example
 
 ```json
-{ "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"5\"/></svg>" }
+{
+  "title": "Signal",
+  "category": "Networks",
+  "tags": ["wireless"],
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"5\" fill=\"#ff6037\"/></svg>"
+}
 ```
 
 ## Verification

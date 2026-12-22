@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#202020"/></pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#202020" stroke-width="2"/></pattern>
+  </defs>
+  <g stroke="#202020" stroke-width="3.4" fill="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="176" cy="230" rx="132" ry="7" fill="#202020"/>
+    <path d="M75 220C64 167 78 95 164 99L223 218Z" stroke="none" fill="url(#dots)"/>
+    <path d="M95 160C48 172 49 123 75 102C91 88 78 69 99 50C123 28 166 19 185 43C213 42 220 70 198 86L165 152Z" fill="#202020"/>
+    <path d="M91 117C116 85 96 71 129 52M75 140Q71 131 83 118" stroke="#fff" stroke-width="2" fill="none"/>
+    <path d="M138 110L129 131Q100 137 84 158Q62 194 60 220Q60 232 89 232H232L229 177Q225 146 175 132L176 102Z" fill="#ff6037"/>
+    <path d="M142 99L133 133Q144 158 175 149L175 132Q205 134 201 102L211 98L202 84Q203 62 183 52Q174 77 141 83Q128 73 124 86Q119 102 142 105Z"/>
+    <path d="M175 132Q159 130 150 117L174 143Z" fill="#202020"/>
+    <path d="M133 90l6 5m44 16q5 5 10-1M157 85l-15 1M186 85h8" fill="none"/>
+    <g fill="none"><circle cx="173" cy="87" r="14"/><circle cx="207" cy="83" r="12"/></g>
+    <path d="M178 85v4m27-8v4" stroke-width="4"/>
+    <path d="M126 135Q132 166 176 155M110 168l-8 29 37 6m-39-7-9 5" fill="none"/>
+    <path d="M110 170l-5 25 29 7-33-3-8 3Z" fill="#202020"/>
+    <path d="M121 231l7-23q19-17 37-8l24 18v13Z"/>
+    <path d="M147 204l22 10m-27-3 19 11" fill="none"/>
+    <path d="M167 220l20-75q2-9 13-9h109q7 0 5 9l-20 77Z" fill="#202020"/>
+    <path d="M173 220l20-75q2-9 12-9h108q7 0 5 9l-20 77Z"/>
+    <path d="M146 220h152l-2 7q-1 5-9 5H153q-8 0-7-12Z"/>
+    <g transform="translate(246 179) skewX(-13)"><path d="M-8-3v-6a8 8 0 0 1 16 0v6" fill="none"/><rect x="-14" y="-4" width="28" height="20" rx="4" fill="#ff6037"/><path d="M0 3v5"/></g>
+    <path d="M230 67l15-11m-8 22 21-3m-18 13 9 4" fill="none"/>
+    <path transform="translate(49 83) scale(0.7)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(292 97) scale(1)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(269 114) scale(0.48)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+  </g>
+</svg>

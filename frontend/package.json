@@ -15,16 +15,20 @@
     "test": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@phosphor-icons/vue": "^2.2.1",
+    "dompurify": "^3.5.2",
+    "fflate": "^0.8.4",
     "vue": "^3.5.48",
     "vue-router": "^5.7.6"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@vitejs/plugin-vue": "^6.1.2",
-    "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.1",
     "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
     "vite": "^8.4.5",
     "vue-eslint-parser": "^10.5.1"
   }

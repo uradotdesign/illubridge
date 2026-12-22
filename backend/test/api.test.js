@@ -4,6 +4,7 @@ const { once } = require('node:events');
 const mongoose = require('mongoose');
 const createApp = require('../app');
 const Svg = require('../models/Svgs');
+const seed = require('../seed');
 
 const id = '0123456789abcdef01234567';
 const svg = '<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>';
@@ -47,11 +48,20 @@ test('writes default to disabled and require the configured token', async t => {
 test('rejects invalid JSON, malformed SVG and oversized bodies before writing', async t => {
   const request = await client(t, { model: {}, writeToken: token });
   for (const body of ['{', {}, { svg: 1 }, { svg: '<svg>' }, { svg: '<html/>' },
-    { svg: '<!DOCTYPE svg><svg/>' }]) {
+    { svg: '<!DOCTYPE svg><svg/>' }, { svg: '<svg><script/></svg>' },
+    { svg: '<svg onload="noop"/>' }, { svg: '<svg><use href="https://example.org"/></svg>' },
+    { svg, tags: [''] }, { svg, category: {} }, { svg, title: 'a'.repeat(81) }]) {
     assert.equal((await request('/svgs/new', 'POST', body, token)).status, 400);
   }
   const large = { svg: '<svg>' + ' '.repeat(256 * 1024) + '</svg>' };
   assert.equal((await request('/svgs/new', 'POST', large, token)).status, 413);
+});
+
+test('catalog rejects invalid pagination, sort keys and selections', async t => {
+  const request = await client(t, { model: {} });
+  for (const params of ['page=0', 'q=a&q=b', 'ids=bad', 'sort=constructor', 'q=' + 'a'.repeat(81)]) {
+    assert.equal((await request('/svgs/catalog?' + params)).status, 400);
+  }
 });
 
 test('update targets the requested record and only sets the SVG field', async t => {
@@ -85,6 +95,7 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
     }
   });
   const request = await client(t, { writeToken: token });
+  assert.deepEqual(await (await request('/healthz')).json(), { ready: true });
   const created = await request('/svgs/new', 'POST', { svg }, token);
   assert.equal(created.status, 201);
   const { _id } = await created.json();
@@ -104,4 +115,30 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
   assert.equal(new Set(all.map(record => record._id)).size, 25);
   assert.equal((await request('/svgs/delete/' + _id, 'DELETE', undefined, token)).status, 200);
   assert.equal((await request('/svgs/get/' + _id)).status, 404);
+
+  const catalog = async params => (await request('/svgs/catalog?' + params)).json();
+  const firstPage = await catalog('');
+  assert.equal(firstPage.total, 24);
+  assert.equal(firstPage.items.length, 24);
+  const count = await seed();
+  assert.equal(count, 12);
+  assert.equal((await catalog('page=2')).items.length, 12);
+  const filtered = await catalog('category=Accounts&q=verification%20phone');
+  assert.equal(filtered.total, 1);
+  assert.equal(filtered.items[0].exportable, true);
+  assert.equal(filtered.items[0].key, 'two-factor');
+  assert.equal((await catalog('q=.*')).total, 0);
+  assert.equal((await catalog('ids=')).total, 0);
+  const id = filtered.items[0]._id;
+  assert.equal((await catalog('ids=' + id)).total, 1);
+  const groups = await (await request('/svgs/topics')).json();
+  assert.equal(groups.find(g => g._id === 'Accounts').total, 2);
+  const changes = { svg, title: 'Edited phone', tags: ['OTP', '  otp '], key: 'ignored' };
+  const edit = await request('/svgs/update/' + id, 'PUT', changes, token);
+  assert.equal(edit.status, 200);
+  assert.equal(await seed(), 0);
+  const preserved = (await catalog('ids=' + id)).items[0];
+  assert.equal(preserved.title, changes.title);
+  assert.deepEqual(preserved.tags, ['otp']);
+  assert.equal(preserved.key, 'two-factor');
 });

@@ -3,10 +3,11 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   PhArrowDown, PhBookmarkSimple, PhCaretDown, PhDownloadSimple, PhMagnifyingGlass,
-  PhSquaresFour, PhGridNine, PhX, PhSortAscending,
+  PhSquaresFour, PhGridNine, PhX, PhSortAscending, PhShuffle,
 } from '@phosphor-icons/vue';
 import { accent, catalog, compact, imageSource, notify, saved, toggleSaved, validColor } from '../library';
 import { download, downloadSet } from '../download';
+import { artPath } from '../metadata';
 import ColorPicker from './ColorPicker.vue';
 import ArtworkDialog from './ArtworkDialog.vue';
 
@@ -29,6 +30,7 @@ const total = ref(0);
 const loading = ref(true);
 const failed = ref(false);
 const exporting = ref(false);
+const unavailable = ref([]);
 const selected = ref(null);
 const index = computed(() => records.value.findIndex(item => item._id === selected.value?._id));
 let currentPage = 0;
@@ -42,7 +44,10 @@ async function load(append = false) {
   loading.value = true;
   failed.value = false;
   const page = append ? currentPage + 1 : 1;
-  if (!append) records.value = [];
+  if (!append) {
+    records.value = [];
+    unavailable.value = [];
+  }
   try {
     const params = { q: query.value.trim(), category: category.value, sort: sort.value, page };
     if (isSaved) params.ids = savedIds.value;
@@ -51,6 +56,7 @@ async function load(append = false) {
     records.value.push(...result.items);
     total.value = result.total;
     topics.value = result.topics;
+    if (!append) unavailable.value = result.unavailable || [];
     currentPage = page;
   } catch {
     if (!request.signal.aborted) failed.value = true;
@@ -103,9 +109,31 @@ function step(offset) {
   const item = records.value[index.value + offset];
   if (item) router.replace({ query: { ...route.query, art: item._id, color: undefined } });
 }
+function preview(item, event) {
+  if (event?.ctrlKey || event?.metaKey || event?.shiftKey || event?.altKey) return;
+  event?.preventDefault();
+  router.push({ query: { ...route.query, art: item._id } });
+}
+async function shuffle() {
+  if (!total.value || loading.value) return;
+  const choice = Math.floor(Math.random() * total.value);
+  if (records.value[choice]) return preview(records.value[choice]);
+  const request = controller;
+  try {
+    const params = { q: query.value.trim(), category: category.value, sort: sort.value, page: 1 + Math.floor(choice / 24) };
+    if (isSaved) params.ids = savedIds.value;
+    const { items } = await catalog(params, request.signal);
+    if (!request.signal.aborted) preview(items[choice % 24]);
+  } catch {
+    if (!request.signal.aborted) notify('Could not pick an illustration. Try again.');
+  }
+}
 function reset() {
   query.value = '';
   choose('');
+}
+function removeUnavailable() {
+  saved.value = saved.value.filter(id => !unavailable.value.includes(id));
 }
 function shortcut(event) {
   if (selected.value && !event.target.matches('input, select')) {
@@ -156,6 +184,9 @@ onUnmounted(() => {
       </select>
       <PhCaretDown :size="15"/>
     </label>
+    <button v-if="!isSaved" class="outline shuffle" aria-label="Shuffle illustrations" title="Open a random result" :disabled="loading || !total" @click="shuffle">
+      <PhShuffle :size="21"/><span>Shuffle</span>
+    </button>
     <button v-if="isSaved && saved.length" class="primary" :disabled="exporting" @click="archive">
       <PhDownloadSimple :size="19"/>{{ exporting ? 'Preparing…' : 'Download all' }}
     </button>
@@ -179,12 +210,16 @@ onUnmounted(() => {
     </div>
   </div>
   <span class="sr" role="status">{{ loading ? 'Loading illustrations' : total + ' illustrations' }}</span>
+  <p v-if="isSaved && unavailable.length" class="missing-saved">
+    {{ unavailable.length }} saved {{ unavailable.length === 1 ? 'illustration is' : 'illustrations are' }} no longer available.
+    <button class="outline" @click="removeUnavailable">Remove unavailable bookmarks</button>
+  </p>
   <div class="gallery" :class="{compact}" :aria-busy="loading">
     <article v-for="item in records" :key="item._id">
-      <button class="open-art" :aria-label="'Open ' + item.title" @click="router.push({query:{...route.query, art:item._id}})">
+      <a class="open-art" :href="artPath(item)" :aria-label="'Open ' + item.title" @click="preview(item, $event)">
         <span class="canvas"><img :src="imageSource(item.svg)" :alt="item.description || item.title" loading="lazy"></span>
         <span class="caption">{{ item.title }}</span>
-      </button>
+      </a>
       <button class="icon bookmark" :aria-pressed="saved.includes(item._id)" :aria-label="'Save ' + item.title" @click="toggleSaved(item._id)">
         <PhBookmarkSimple :size="21" :weight="saved.includes(item._id) ? 'fill' : 'regular'"/>
       </button>
@@ -206,6 +241,7 @@ onUnmounted(() => {
     <template v-else-if="query || category">
       <h2>No matching illustrations</h2><button class="outline" @click="reset">Clear filters</button>
     </template>
+    <template v-else-if="isSaved"><RouterLink class="primary" to="/">Browse illustrations</RouterLink></template>
     <template v-else><h2>No illustrations yet.</h2><RouterLink class="outline" to="/manage">Manage library</RouterLink></template>
   </div>
   <button v-else-if="records.length && records.length < total" class="outline more" :disabled="loading" @click="load(true)">

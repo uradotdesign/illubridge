@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#202020"/></pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#202020" stroke-width="2"/></pattern>
+  </defs>
+  <g stroke="#202020" stroke-width="3.4" fill="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M84 189h24v43H84zm148 0h24v43h-24Z" fill="#202020"/>
+    <path d="M70 63l32-26h165q13 0 13 12v134l-28 29Z" fill="url(#hatch)"/>
+    <rect x="66" y="55" width="188" height="162" rx="14" fill="#ff6037"/>
+    <rect x="83" y="71" width="153" height="130" rx="10"/>
+    <path d="M74 90h17v28H74zm0 62h17v28H74Z" fill="#202020"/>
+    <circle cx="159" cy="136" r="45" fill="#202020"/><circle cx="159" cy="136" r="35"/>
+    <path transform="rotate(0 159 136)" d="M159 105v6"/><path transform="rotate(30 159 136)" d="M159 105v6"/><path transform="rotate(60 159 136)" d="M159 105v6"/><path transform="rotate(90 159 136)" d="M159 105v6"/><path transform="rotate(120 159 136)" d="M159 105v6"/><path transform="rotate(150 159 136)" d="M159 105v6"/><path transform="rotate(180 159 136)" d="M159 105v6"/><path transform="rotate(210 159 136)" d="M159 105v6"/><path transform="rotate(240 159 136)" d="M159 105v6"/><path transform="rotate(270 159 136)" d="M159 105v6"/><path transform="rotate(300 159 136)" d="M159 105v6"/><path transform="rotate(330 159 136)" d="M159 105v6"/>
+    <circle cx="159" cy="136" r="18" fill="#ff6037"/><path d="M159 136l-11-15m72 4v23" stroke-width="6"/>
+    <path transform="translate(41 131) scale(0.79)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(297 177) scale(0.62)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(125 20) scale(0.52)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+  </g>
+</svg>

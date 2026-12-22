@@ -165,5 +165,173 @@
       "internet"
     ],
     "description": "A router with two antennas broadcasts a Wi-Fi signal."
+  },
+  {
+    "key": "security-key",
+    "title": "Hardware security key",
+    "category": "Accounts",
+    "tags": [
+      "usb",
+      "token",
+      "access",
+      "passkey",
+      "keyring",
+      "login"
+    ],
+    "description": "A hardware key with a tap button hangs from a split metal ring."
+  },
+  {
+    "key": "account-recovery",
+    "title": "Account recovery",
+    "category": "Accounts",
+    "tags": [
+      "identity",
+      "reset",
+      "profile",
+      "backup",
+      "restore",
+      "login"
+    ],
+    "description": "A portrait inside a circular restore arrow beside a small key."
+  },
+  {
+    "key": "webcam-cover",
+    "title": "Webcam cover",
+    "category": "Devices",
+    "tags": [
+      "camera",
+      "lens",
+      "privacy",
+      "webcam",
+      "video",
+      "laptop"
+    ],
+    "description": "A laptop camera with a sliding cover and a dot marking the closed position."
+  },
+  {
+    "key": "system-update",
+    "title": "System update",
+    "category": "Devices",
+    "tags": [
+      "software",
+      "sync",
+      "refresh",
+      "laptop",
+      "install",
+      "patch"
+    ],
+    "description": "A desktop monitor shows a circular update symbol and a progress bar."
+  },
+  {
+    "key": "screen-time",
+    "title": "Screen time",
+    "category": "Devices",
+    "tags": [
+      "mobile",
+      "timer",
+      "notifications",
+      "focus",
+      "break",
+      "digital"
+    ],
+    "description": "A phone rests against an alarm clock with twin bells and ticking hands."
+  },
+  {
+    "key": "cookie-controls",
+    "title": "Cookie controls",
+    "category": "Privacy",
+    "tags": [
+      "browser",
+      "tracking",
+      "cookies",
+      "preferences",
+      "consent",
+      "settings"
+    ],
+    "description": "A bitten cookie floats over a browser with two privacy switches."
+  },
+  {
+    "key": "firewall",
+    "title": "Firewall",
+    "category": "Networks",
+    "tags": [
+      "filter",
+      "protection",
+      "access",
+      "network",
+      "bricks",
+      "traffic"
+    ],
+    "description": "A brick wall stops a flame with a small shield in front."
+  },
+  {
+    "key": "location-pin",
+    "title": "Location sharing",
+    "category": "Networks",
+    "tags": [
+      "map",
+      "navigation",
+      "gps",
+      "location",
+      "tracking",
+      "pin"
+    ],
+    "description": "A large map pin marks a winding route across a folded map."
+  },
+  {
+    "key": "data-vault",
+    "title": "Data vault",
+    "category": "Data",
+    "tags": [
+      "safe",
+      "backup",
+      "storage",
+      "archive",
+      "files",
+      "lock"
+    ],
+    "description": "A steel safe with a spinning combination dial protects stored files."
+  },
+  {
+    "key": "file-transfer",
+    "title": "File transfer",
+    "category": "Data",
+    "tags": [
+      "sharing",
+      "documents",
+      "send",
+      "move",
+      "cloud",
+      "sync"
+    ],
+    "description": "Two paper files travel in opposite directions along curved arrows."
+  },
+  {
+    "key": "suspicious-link",
+    "title": "Suspicious link",
+    "category": "Threats",
+    "tags": [
+      "scam",
+      "url",
+      "phishing",
+      "unsafe",
+      "warning",
+      "browser"
+    ],
+    "description": "A broken chain link appears alongside a warning triangle."
+  },
+  {
+    "key": "spam-call",
+    "title": "Spam call",
+    "category": "Threats",
+    "tags": [
+      "phone",
+      "fraud",
+      "scam",
+      "caller",
+      "unwanted",
+      "block"
+    ],
+    "description": "A ringing telephone receiver hovers above a stop symbol."
   }
 ]

@@ -64,6 +64,21 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit
       - run: npm run lint
       - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Download Chromium headless shell
+        run: |
+          if ! timeout 120s npx playwright install --only-shell chromium; then
+            echo "::warning::Retrying the browser download once"
+            npx playwright install --only-shell chromium
+          fi
+      - name: Verify Chromium can launch
+        run: |
+          # The hosted runner usually has the required libraries. Avoid unrelated font downloads.
+          check_browser() {
+            node --input-type=module -e "import { chromium } from '@playwright/test'; const browser = await chromium.launch(); await browser.close()"
+          }
+          if ! check_browser; then
+            npx playwright install-deps chromium
+            check_browser
+          fi
       - run: npm test
       - run: npm audit --audit-level=high

@@ -1,9 +1,9 @@
 import DOMPurify from 'dompurify';
-import { imageSource, recolor, notify, catalog } from './library';
+import { accent, imageSource, recolor, notify, catalog } from './library';
 
-export function markup(item) {
+export function markup(item, color = accent.value) {
   if (!item.exportable) throw new Error('This artwork is available for preview only.');
-  return DOMPurify.sanitize(recolor(item.svg), {
+  return DOMPurify.sanitize(recolor(item.svg, color), {
     USE_PROFILES: { svg: true }, FORBID_TAGS: ['style', 'foreignObject'], FORBID_ATTR: ['style'],
   });
 }
@@ -20,7 +20,7 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
-export async function download(item, format = 'svg', width = 1440) {
+export async function download(item, format = 'svg', width = 1440, background = '') {
   try {
     const source = markup(item);
     if (format === 'svg') {
@@ -34,7 +34,12 @@ export async function download(item, format = 'svg', width = 1440) {
       if (!Number.isFinite(ratio) || ratio <= 0 || width * ratio > 8192) throw new Error();
       canvas.width = width;
       canvas.height = Math.round(width * ratio);
-      canvas.getContext('2d').drawImage(img, 0, 0, width, canvas.height);
+      const ctx = canvas.getContext('2d');
+      if (background) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0, width, canvas.height);
       const blob = await new Promise(resolve => canvas.toBlob(resolve));
       if (!blob) throw new Error();
       save(blob, filename(item) + '.png');
@@ -45,21 +50,24 @@ export async function download(item, format = 'svg', width = 1440) {
 }
 
 export async function downloadSet(ids) {
+  const color = accent.value;
   const { strToU8, zipSync } = await import('fflate');
   const files = {};
   const notes = [];
-  for (let page = 1; page <= 5; page++) {
-    const result = await catalog({ ids: ids.join(','), page });
+  // Fixed batches prevent a deletion during export from shifting later pages.
+  for (let offset = 0; offset < ids.length; offset += 24) {
+    const result = await catalog({ ids: ids.slice(offset, offset + 24).join(',') });
     for (const item of result.items) {
       if (!item.exportable) continue;
       const name = filename(item) + '.svg';
-      files[name] = strToU8(markup(item));
+      files[name] = strToU8(markup(item, color));
       notes.push([name, item.credit, item.license || 'License unspecified'].filter(Boolean).join(' — '));
     }
-    if (!result.items.length || page * 24 >= result.total) break;
   }
   if (!notes.length) return notify('No downloadable illustrations in this selection.');
   files['credits.txt'] = strToU8(notes.join('\n'));
   save(new Blob([zipSync(files, { level: 3 })], { type: 'application/zip' }), 'illubridge.zip');
-  notify('Exported ' + notes.length + ' SVG files');
+  const skipped = ids.length - notes.length;
+  notify(`Exported ${notes.length} SVG ${notes.length === 1 ? 'file' : 'files'}` +
+    (skipped ? ` · ${skipped} unavailable` : ''));
 }

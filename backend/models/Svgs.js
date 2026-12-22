@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const SvgSchema = new mongoose.Schema({
-  svg: String,
+  svg: { type: String, required: true },
 });
 
 module.exports = mongoose.model('svg', SvgSchema);

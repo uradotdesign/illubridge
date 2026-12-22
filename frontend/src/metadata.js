@@ -1,4 +1,6 @@
 // This module runs in both the browser and the Node 24 frontend host.
+import { packs, packPath } from './packs.js';
+
 export const pages = {
   '/': ['Digital security illustrations', 'Browse SVG illustrations for privacy and digital security. Pick a color and download editable vectors or transparent PNGs.'],
   '/collections': ['Illustration collections', 'Find coordinated illustrations about accounts, devices, data, privacy, networks and online threats.'],
@@ -6,8 +8,12 @@ export const pages = {
   '/about': ['About Illubridge', 'Learn about the Illubridge illustration library, artwork credits, licensing and local storage.'],
   '/saved': ['Saved illustrations', 'View bookmarks stored on this device and download a collection as a ZIP.'],
   '/manage': ['Manage illustrations', 'Upload and edit artwork in the Illubridge library.'],
+  '/packs': ['Illustration packs', 'Browse themed SVG packs for travel, online shopping, remote work and social privacy. Customize colors and export a ZIP with credits.'],
+  '/packs/new': ['Create a pack', 'Select your saved illustrations to share or download together.'],
+  '/packs/shared': ['Shared pack', 'Explore a shared selection of illustrations and save or download your favorites.'],
+  ...Object.fromEntries(packs.map(pack => [packPath(pack), [pack.title + ' illustrations', pack.description]])),
 };
-export const publicPaths = ['/', '/collections', '/guide', '/about'];
+export const publicPaths = ['/', '/collections', '/guide', '/about', '/packs', ...packs.map(packPath)];
 export function artPath(item) {
   return '/illustrations/' + (item.key || item._id);
 }

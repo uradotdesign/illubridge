@@ -15,6 +15,7 @@ watch(() => route.fullPath, () => { open.value = false; });
       <nav :class="{open}" id="navigation" @click="open = false">
         <RouterLink to="/">Illustrations</RouterLink>
         <RouterLink to="/collections">Collections</RouterLink>
+        <RouterLink to="/packs" :class="{ 'router-link-active': route.path.startsWith('/packs/') }">Packs</RouterLink>
         <RouterLink to="/guide">Guide</RouterLink>
         <RouterLink to="/about">About</RouterLink>
       </nav>

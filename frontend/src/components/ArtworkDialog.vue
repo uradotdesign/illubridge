@@ -7,7 +7,13 @@ import { artPath } from '../metadata';
 import ColorPicker from './ColorPicker.vue';
 
 const props = defineProps({ item: { type: Object, required: true }, index: Number, count: Number, standalone: Boolean });
-defineEmits(['close', 'tag', 'step']);
+const emit = defineEmits(['close', 'tag', 'step']);
+function navigate(event) {
+  if (props.standalone || props.index < 0 || event.altKey || event.ctrlKey || event.metaKey ||
+    event.target.matches('input, select')) return;
+  if (event.key === 'ArrowLeft' && props.index > 0) emit('step', -1);
+  if (event.key === 'ArrowRight' && props.index < props.count - 1) emit('step', 1);
+}
 const modal = ref(null);
 const format = ref('svg');
 const width = ref(1440);
@@ -28,7 +34,7 @@ onMounted(() => modal.value.showModal?.());
 onBeforeUnmount(() => modal.value.close?.());
 </script>
 <template>
-  <component :is="standalone ? 'section' : 'dialog'" ref="modal" :class="{standalone}" aria-labelledby="art-title" @cancel.prevent="$emit('close')" @click.self="$emit('close')">
+  <component :is="standalone ? 'section' : 'dialog'" ref="modal" :class="{standalone}" aria-labelledby="art-title" @keydown="navigate" @cancel.prevent="$emit('close')" @click.self="$emit('close')">
     <div class="details">
       <button v-if="!standalone" class="icon close" aria-label="Close preview" @click="$emit('close')"><PhX :size="21"/></button>
       <div class="stage" :style="{backgroundColor: format === 'png' && background || undefined}">

@@ -19,7 +19,10 @@ async function load() {
 onMounted(load);
 </script>
 <template>
-  <section class="intro"><div><h1>Collections<span>.</span></h1><p>Browse illustrations grouped by security topic.</p></div></section>
+  <section class="intro">
+    <div><h1>Collections<span>.</span></h1><p>Browse illustrations grouped by security topic.</p></div>
+    <RouterLink to="/packs" class="outline">Browse themed packs <PhArrowUpRight/></RouterLink>
+  </section>
   <p v-if="loading" role="status">Loading collections…</p>
   <button v-else-if="failed" class="outline" @click="load">Retry collections</button>
   <p v-else-if="!groups.length">Add a topic to an illustration to create a collection.</p>

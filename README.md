@@ -21,9 +21,9 @@ npm ci
 npm run dev
 ```
 
-Visit the URL printed by Vite. The development server proxies `/svgs` to port 3000. If you change the backend port, update the proxy in `frontend/vite.config.js` too. The existing `npm run serve` command still starts Vite.
+Visit the URL printed by Vite. The development server proxies `/svgs` to port 3000. If you change the backend port, set `ILLUBRIDGE_API_PORT` to the same number in `frontend/.env.development.local`. The existing `npm run serve` command still starts Vite.
 
-The optional seed command adds the 24 original SVGs in `backend/library` to the configured database. It only inserts missing keys, preserving edits and unrelated records. Running it after deleting a starter illustration restores that illustration. These files are a new collection, separate from the old hosted database.
+The optional seed command adds the 36 original SVGs in `backend/library` to the configured database. It only inserts missing keys, preserving edits and unrelated records. Running it after deleting a starter illustration restores that illustration. These files are a new collection, separate from the old hosted database.
 
 ## Library controls
 
@@ -31,6 +31,7 @@ The optional seed command adds the 24 original SVGs in `backend/library` to the 
 - Open a card and use the arrow keys to browse the loaded results. Escape closes the preview. Shuffle picks from all matching results, including later pages.
 - Choose Full page for a permanent illustration URL and related artwork. Copy link includes the current accent color. The guide at `/guide` includes a live preview.
 - Enter a six-digit hex color or choose a swatch. PNG exports support custom widths from 32 to 4096 pixels, transparent backgrounds and three solid backgrounds.
+- Open `/packs` to browse four themed sets. Create a custom pack from Saved, choose items and an accent, then copy a link or download the selected SVGs with credits. The link includes up to 100 public artwork IDs and the accent in the URL fragment. Anyone with the link can view the current selection. Opening it applies the accent and leaves bookmarks unchanged until the recipient chooses Save selection.
 - Bookmark up to 100 illustrations per browser. Bookmarks and color choices sync across tabs on the same origin. The unfiltered Saved page lets you remove unavailable bookmarks. Download all exports the saved set with the accent color selected when the export started. Preview-only files are excluded.
 - In `/manage`, drop or select a static SVG, enter a title and topic, and add tags, alt text, creator and license details. Press Enter or comma to add a tag. The editor uses the server write token entered for this session. It does not persist that token in browser storage. Use HTTPS outside localhost.
 - Use `#ff6037` for editable accents in the source artwork. Use presentation attributes instead of CSS classes, embed a viewBox, and convert fonts to outlines. Only a static subset of SVG is accepted. The editor limits files to 250 KiB within the 256 KiB request limit.
@@ -42,6 +43,7 @@ The optional seed command adds the 24 original SVGs in `backend/library` to the 
 - Leave `SVG_WRITE_TOKEN` empty for read-only operation. To enable changes, generate a long random secret and send it as a bearer token from a trusted client over HTTPS. Keep it out of the frontend and all public build variables. Reads are public.
 - For a single server, run `npm run build` in `frontend/`, set `SERVE_FRONTEND=true` in the backend environment, then run `npm start` in `backend/`. Set `HOST=127.0.0.1` for local access or a local reverse proxy.
 - Set `SITE_URL` to the public origin (for example, `https://example.org`) for absolute canonical and social links. Express serves page metadata, structured data, `/robots.txt` and a database-backed `/sitemap.xml`. Without this setting the sitemap returns 503. Keep `frontend/src/metadata.js` and `frontend/package.json` alongside the built frontend for the Node host. Static hosting only updates metadata after JavaScript loads.
+- Include `frontend/src/packs.js` alongside the metadata module. It defines the public pack pages and the display order of the starter keys. The editor can update the underlying records independently. Custom selections and shared links are excluded from the sitemap.
 - For separate hosting, serve `frontend/dist` with an SPA fallback and route `/svgs` and its subpaths to Express on the same origin. The gallery uses data URLs for images. Allow `data:` in the site's `img-src` policy.
 - The API accepts XML documents with an SVG root and no doctype. Treat all returned markup as untrusted. Render it as an image and avoid inserting it into the page as HTML. See [SVG as an image](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image).
 
@@ -59,7 +61,7 @@ The optional seed command adds the 24 original SVGs in `backend/library` to the 
 | PUT | `/svgs/update/:id` | Updated document |
 | DELETE | `/svgs/delete/:id` | Deleted document |
 
-The catalog accepts `q`, `category`, `sort` (featured, newest or title), `page` (starting at 1) and `ids` (up to 100 comma-separated MongoDB IDs). Results include at most 24 items. The separate `/svgs` list retains its cursor API. When that response includes `X-Next-Cursor`, request `/svgs?after=<cursor>` to continue.
+The catalog accepts `q`, `category`, `sort` (featured, newest or title), `page` (starting at 1) and either `ids` (up to 100 comma-separated MongoDB IDs) or `keys` (up to 24 comma-separated starter keys). Results include at most 24 items. The separate `/svgs` list retains its cursor API. When that response includes `X-Next-Cursor`, request `/svgs?after=<cursor>` to continue.
 
 Each catalog item includes an `etag`. Single-record reads and successful saves also return it in the `ETag` response header. Send that value, including its quotes, as `If-Match` on updates and deletions. If another editor saved or deleted the illustration first, the API returns 412 and leaves the newer version intact. The web editor keeps the draft open so you can copy your changes before reloading. Older clients that omit the header still write unconditionally.
 

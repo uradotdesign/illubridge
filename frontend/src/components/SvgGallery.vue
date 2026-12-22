@@ -136,10 +136,6 @@ function removeUnavailable() {
   saved.value = saved.value.filter(id => !unavailable.value.includes(id));
 }
 function shortcut(event) {
-  if (selected.value && !event.target.matches('input, select')) {
-    if (event.key === 'ArrowLeft') step(-1);
-    if (event.key === 'ArrowRight') step(1);
-  }
   if (event.key === '/' && !selected.value && document.activeElement !== search.value &&
       !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault();
@@ -187,6 +183,7 @@ onUnmounted(() => {
     <button v-if="!isSaved" class="outline shuffle" aria-label="Shuffle illustrations" title="Open a random result" :disabled="loading || !total" @click="shuffle">
       <PhShuffle :size="21"/><span>Shuffle</span>
     </button>
+    <RouterLink v-if="isSaved && saved.length" class="outline create-pack" to="/packs/new">Create pack</RouterLink>
     <button v-if="isSaved && saved.length" class="primary" :disabled="exporting" @click="archive">
       <PhDownloadSimple :size="19"/>{{ exporting ? 'Preparing…' : 'Download all' }}
     </button>
@@ -244,9 +241,14 @@ onUnmounted(() => {
     <template v-else-if="isSaved"><RouterLink class="primary" to="/">Browse illustrations</RouterLink></template>
     <template v-else><h2>No illustrations yet.</h2><RouterLink class="outline" to="/manage">Manage library</RouterLink></template>
   </div>
-  <button v-else-if="records.length && records.length < total" class="outline more" :disabled="loading" @click="load(true)">
-    {{ loading ? 'Loading…' : 'Load more' }} <PhArrowDown/>
-  </button>
+  <div v-else-if="records.length && (records.length < total || records.length > 24)" class="progress">
+    <p>Showing {{ records.length }} of {{ total }} illustrations</p>
+    <progress :value="records.length" :max="total" aria-label="Illustrations loaded"></progress>
+    <button v-if="records.length < total" class="outline more" :disabled="loading" @click="load(true)">
+      {{ loading ? 'Loading…' : 'Load more' }} <PhArrowDown/>
+    </button>
+    <button v-else class="outline more" @click="search.focus()">Back to search</button>
+  </div>
   <ArtworkDialog v-if="selected" :item="selected" :index="index" :count="records.length"
     @step="step" @close="close" @tag="query = $event; choose('')"/>
 </template>

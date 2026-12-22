@@ -49,15 +49,17 @@ export async function download(item, format = 'svg', width = 1440, background = 
   }
 }
 
-export async function downloadSet(ids) {
+export async function downloadSet(ids, { name = 'illubridge', items } = {}) {
   const color = accent.value;
   const { strToU8, zipSync } = await import('fflate');
   const files = {};
   const notes = [];
   // Fixed batches prevent a deletion during export from shifting later pages.
   for (let offset = 0; offset < ids.length; offset += 24) {
-    const result = await catalog({ ids: ids.slice(offset, offset + 24).join(',') });
-    for (const item of result.items) {
+    const batch = ids.slice(offset, offset + 24);
+    const records = items ? items.filter(item => batch.includes(item._id))
+      : (await catalog({ ids: batch.join(',') })).items;
+    for (const item of records) {
       if (!item.exportable) continue;
       const name = filename(item) + '.svg';
       files[name] = strToU8(markup(item, color));
@@ -66,7 +68,7 @@ export async function downloadSet(ids) {
   }
   if (!notes.length) return notify('No downloadable illustrations in this selection.');
   files['credits.txt'] = strToU8(notes.join('\n'));
-  save(new Blob([zipSync(files, { level: 3 })], { type: 'application/zip' }), 'illubridge.zip');
+  save(new Blob([zipSync(files, { level: 3 })], { type: 'application/zip' }), name + '.zip');
   const skipped = ids.length - notes.length;
   notify(`Exported ${notes.length} SVG ${notes.length === 1 ? 'file' : 'files'}` +
     (skipped ? ` · ${skipped} unavailable` : ''));

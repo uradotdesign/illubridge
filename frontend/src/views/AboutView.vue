@@ -6,6 +6,7 @@
     <p>Press <kbd>/</kbd> in the library to search. Open an illustration to choose a color, copy its SVG or download a transparent PNG. Copy a link to share the illustration in your chosen color.</p>
     <h2>Saved illustrations</h2>
     <p>Bookmarks and color preferences stay in this browser. Download saved illustrations together as a ZIP with a credits file. Clearing site data removes your bookmarks.</p>
+    <p>A <RouterLink to="/packs">pack link</RouterLink> shares a selection and an accent color. Opening a pack uses that accent across the library. Choose Save selection to add items to your bookmarks.</p>
     <h2>Usage and credits</h2>
     <p>Check each illustration’s credit and license before publishing. If the license is unspecified, ask the illustrator for permission before distributing their work.</p>
     <RouterLink to="/" class="primary">Browse illustrations</RouterLink>

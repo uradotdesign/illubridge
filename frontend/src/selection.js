@@ -1,4 +1,10 @@
-import { catalog, validColor } from './library';
+import { catalog, preference, validColor } from './library';
+
+export const personal = preference('packs', [], value => Array.isArray(value) && value.length <= 50 &&
+  value.every(pack => pack && typeof pack.name === 'string' && pack.name.trim() && pack.name.length <= 64 &&
+    typeof pack.id === 'string' && /^[a-f0-9-]{36}$/.test(pack.id) && validColor(pack.color) &&
+    Array.isArray(pack.ids) && pack.ids.length > 0 && pack.ids.length <= 100 &&
+    pack.ids.every(id => typeof id === 'string' && /^[a-f0-9]{24}$/.test(id))));
 
 export function shareUrl(ids, color) {
   const url = new URL('/packs/shared', location.origin);

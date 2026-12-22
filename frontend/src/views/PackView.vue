@@ -1,10 +1,11 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { PhArrowLeft, PhBookmarkSimple, PhDownloadSimple, PhLink, PhCheck } from '@phosphor-icons/vue';
+import { PhArrowLeft, PhBookmarkSimple, PhLink, PhCheck, PhStack } from '@phosphor-icons/vue';
 import { accent, imageSource, saved, catalog, notify } from '../library';
-import { loadSelection, shareUrl, parseSelection } from '../selection';
-import { downloadSet } from '../download';
+import { loadSelection, shareUrl, parseSelection, personal } from '../selection';
+import SavePackDialog from '../components/SavePackDialog.vue';
+import PackExport from '../components/PackExport.vue';
 import ColorPicker from '../components/ColorPicker.vue';
 import ArtworkDialog from '../components/ArtworkDialog.vue';
 
@@ -12,7 +13,10 @@ const props = defineProps({ pack: Object });
 const route = useRoute();
 const router = useRouter();
 const creating = route.name === 'Create pack';
-const title = props.pack?.title || (creating ? 'Create a pack' : 'Shared pack');
+const mine = route.name === 'Personal pack';
+const current = computed(() => mine ? personal.value.find(pack => pack.id === route.hash.slice(1)) : undefined);
+const title = computed(() => props.pack?.title || current.value?.name || (mine ? 'My pack' : creating ? 'Create a pack' : 'Shared pack'));
+const naming = ref(false);
 const description = props.pack?.description || (creating
   ? 'Choose from your saved illustrations. Only the items you select and their accent color go into the link.'
   : 'Keep the illustrations you like, or choose another color and share your own selection.');
@@ -21,20 +25,33 @@ const status = ref('loading');
 const missing = ref(0);
 const selected = ref([]);
 const preview = ref(-1);
-const exporting = ref(false);
 const fallbackUrl = ref('');
 const reload = ref(0);
 const all = computed(() => items.value.map(item => item._id));
 const complete = computed(() => selected.value.length === items.value.length);
 const chosen = computed(() => all.value.filter(id => selected.value.includes(id)));
-const canDownload = computed(() => items.value.some(item => selected.value.includes(item._id) && item.exportable));
 const additions = computed(() => chosen.value.filter(id => !saved.value.includes(id)));
+const extraIds = computed(() => saved.value.filter(id => !all.value.includes(id)));
+const adding = ref(false);
 
-watch([() => route.hash, reload], async ([hash], _, cleanup) => {
+async function addBookmarks() {
+  adding.value = true;
+  try {
+    const available = await loadSelection(extraIds.value);
+    const room = 100 - items.value.length;
+    items.value = [...items.value, ...available.slice(0, room)];
+    if (!available.length) notify('Those bookmarks are unavailable.');
+    else if (available.length > room) notify('A pack holds up to 100 illustrations.');
+  } catch { notify('Could not load bookmarks. Try again.'); }
+  finally { adding.value = false; }
+}
+
+watch([() => route.hash, reload, current], async ([hash], _, cleanup) => {
   const controller = new AbortController();
   cleanup(() => controller.abort());
   status.value = 'loading';
   preview.value = -1;
+  naming.value = false;
   try {
     let records;
     let expected;
@@ -44,7 +61,7 @@ watch([() => route.hash, reload], async ([hash], _, cleanup) => {
       records = keys.map(key => result.items.find(item => item.key === key)).filter(Boolean);
       expected = keys.length;
     } else {
-      const shared = creating ? null : parseSelection(hash);
+      const shared = mine ? current.value : creating ? null : parseSelection(hash);
       if (!creating && !shared) {
         status.value = 'invalid';
         return;
@@ -83,21 +100,18 @@ async function share() {
   } catch { fallbackUrl.value = url; }
 }
 
-async function archive() {
-  exporting.value = true;
-  try {
-    await downloadSet(chosen.value, { items: items.value, name: 'illubridge-' + (props.pack?.slug || 'pack') });
-  } catch { notify('Could not prepare the ZIP. Try again.'); }
-  finally { exporting.value = false; }
+function openPack(id) {
+  naming.value = false;
+  if (!mine) router.push('/packs/mine#' + id);
 }
 </script>
 
 <template>
-  <RouterLink class="back" to="/packs"><PhArrowLeft/> All packs</RouterLink>
+  <RouterLink class="back" :to="mine ? '/packs?view=mine' : '/packs'"><PhArrowLeft/> {{ mine ? 'My packs' : 'All packs' }}</RouterLink>
   <section class="intro">
     <div>
       <h1>{{ title }}<span>.</span></h1>
-      <p>{{ description }}</p>
+      <p>{{ mine ? 'Stored in this browser. Copy link shares your selection and accent color without the pack name.' : description }}</p>
     </div>
     <div v-if="items.length" class="colors"><span>Accent color</span><ColorPicker precise/></div>
   </section>
@@ -106,7 +120,8 @@ async function archive() {
     <h2>Couldn’t load this pack.</h2><button class="outline" @click="reload++">Try again</button>
   </div>
   <div v-else-if="status === 'invalid'" class="empty">
-    <h2>Incomplete pack link</h2><p>Ask the sender to copy the full link, including the part after the # sign.</p>
+    <template v-if="mine"><h2>Pack unavailable</h2><p>This pack isn’t saved in this browser. Use Copy link inside a pack to share it.</p></template>
+    <template v-else><h2>Incomplete pack link</h2><p>Ask the sender to copy the full link, including the part after the # sign.</p></template>
     <RouterLink class="outline" to="/packs">Browse packs</RouterLink>
   </div>
   <div v-else-if="!items.length" class="empty">
@@ -121,19 +136,23 @@ async function archive() {
         <span role="status">{{ selected.length }} of {{ items.length }} selected</span>
         <button @click="selected = complete ? [] : all">{{ complete ? 'Clear selection' : 'Select all' }}</button>
       </div>
-      <button v-if="!creating" class="outline" :disabled="!additions.length" @click="saveSelection">
+      <button v-if="!creating" class="outline bookmarks" :disabled="!additions.length" @click="saveSelection">
         <PhBookmarkSimple :weight="!additions.length && selected.length ? 'fill' : 'regular'"/>
-        {{ !additions.length && selected.length ? 'Saved' : 'Save selection' }}
+        {{ !additions.length && selected.length ? 'Bookmarked' : 'Bookmark' }}
       </button>
+      <button class="outline" :disabled="!selected.length" @click="naming = true"><PhStack/>{{ mine ? 'Update pack' : 'Save pack' }}</button>
       <button class="outline" :disabled="!selected.length" @click="share"><PhLink/>Copy link</button>
-      <button class="primary" :disabled="exporting || !canDownload" @click="archive">
-        <PhDownloadSimple/>{{ exporting ? 'Preparing…' : 'Download ZIP' }}
-      </button>
+      <PackExport :ids="chosen" :items="items" :slug="pack?.slug"/>
     </div>
+    <SavePackDialog v-if="naming" :ids="chosen" :current="current" @close="naming = false" @saved="openPack"/>
     <label v-if="fallbackUrl" class="manual">Copy this pack link
       <input type="text" readonly :value="fallbackUrl" @focus="$event.target.select()">
     </label>
     <p v-if="missing" class="unavailable">{{ missing }} {{ missing === 1 ? 'illustration is' : 'illustrations are' }} no longer available.</p>
+    <div v-if="mine && extraIds.length && items.length < 100" class="extend">
+      <p>Choose more illustrations from your bookmarks, then update this pack.</p>
+      <button class="outline" :disabled="adding" @click="addBookmarks">{{ adding ? 'Loading…' : 'Show bookmarks' }}</button>
+    </div>
     <div class="gallery">
       <article v-for="(item,i) in items" :key="item._id">
         <button class="open-art" :aria-label="'Preview ' + item.title" @click="preview = i">
@@ -147,7 +166,7 @@ async function archive() {
         <small v-if="!item.exportable">Preview only</small>
       </article>
     </div>
-    <p class="note">ZIP files include editable SVGs and credits. Preview-only artwork is excluded. <RouterLink to="/about">Usage and credits</RouterLink></p>
+    <p class="note">ZIP files include your selected format and credits. Preview-only artwork is excluded. <RouterLink to="/about">Usage and credits</RouterLink></p>
     <ArtworkDialog v-if="items[preview]" :item="items[preview]" :index="preview" :count="items.length"
       @step="preview += $event" @close="preview = -1" @tag="router.push({path:'/',query:{q:$event}})"/>
   </template>
@@ -157,6 +176,7 @@ async function archive() {
 .back, .count, .tools { display:flex; align-items:center; gap:10px; }
 .back { width:fit-content; margin-top:32px; color:var(--muted); }
 .intro { padding-top:24px; }
+.intro > div:first-child { min-width:0; overflow-wrap:anywhere; }
 .intro p { max-width:58ch; }
 .colors { align-items:flex-start; flex-direction:column; gap:8px; flex-shrink:0; }
 .palette { flex-wrap:wrap; }
@@ -172,6 +192,7 @@ async function archive() {
 .pick input:checked + svg { display:block; }
 .caption { padding-right:0; }
 .manual, .unavailable { display:block; margin-bottom:20px; }
+.extend { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:15px; margin-bottom:24px; }
 .manual input { display:block; width:100%; margin-top:8px; padding:12px; border:1px solid var(--line); border-radius:10px; }
 .note { margin-top:36px; font-size:14px; }
 @media(min-width:901px) {
@@ -181,7 +202,7 @@ async function archive() {
   .tools { position:sticky; top:0; z-index:1; }
   article { scroll-margin-top:95px; }
 }
-@media(max-width:900px) {
+@media(max-width:1040px) {
   .count { width:100%; justify-content:space-between; }
   .tools > button { flex:auto; padding:10px 9px; font-size:14px; gap:6px; }
   .pick { top:0; right:0; }

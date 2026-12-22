@@ -13,6 +13,7 @@ const router = createRouter({
     { path: '/collections', name: 'Collections', component: () => import('../views/CollectionsView.vue') },
     { path: '/packs', name: 'Packs', component: () => import('../views/PacksView.vue') },
     { path: '/packs/new', name: 'Create pack', component: packView },
+    { path: '/packs/mine', name: 'Personal pack', component: packView },
     { path: '/packs/shared', name: 'Shared pack', component: packView },
     ...packs.map(pack => ({ path: packPath(pack), component: packView, props: { pack } })),
     { path: '/about', name: 'About', component: () => import('../views/AboutView.vue') },

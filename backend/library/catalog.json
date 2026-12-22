@@ -507,5 +507,184 @@
       "delete"
     ],
     "description": "A sand timer overlaps a fading speech bubble."
+  },
+  {
+    "key": "fingerprint",
+    "title": "Fingerprint scan",
+    "category": "Accounts",
+    "tags": [
+      "biometric",
+      "login",
+      "touch",
+      "identity",
+      "scan",
+      "fingerprint"
+    ],
+    "description": "A fingertip pattern sits between the four corners of a scan frame."
+  },
+  {
+    "key": "access-pass",
+    "title": "Access badge",
+    "category": "Accounts",
+    "tags": [
+      "badge",
+      "office",
+      "entry",
+      "access",
+      "id",
+      "work",
+      "identity"
+    ],
+    "description": "An ID badge on a lanyard carries a portrait, barcode and check mark."
+  },
+  {
+    "key": "pin-pad",
+    "title": "PIN entry",
+    "category": "Devices",
+    "tags": [
+      "pin",
+      "passcode",
+      "number",
+      "keypad",
+      "unlock",
+      "login"
+    ],
+    "description": "A finger presses a button on a tilted numeric keypad."
+  },
+  {
+    "key": "smart-speaker",
+    "title": "Smart speaker",
+    "category": "Devices",
+    "tags": [
+      "voice",
+      "home",
+      "assistant",
+      "speaker",
+      "audio",
+      "microphone",
+      "connected"
+    ],
+    "description": "A fabric-covered smart speaker emits a row of sound waves."
+  },
+  {
+    "key": "video-doorbell",
+    "title": "Video doorbell",
+    "category": "Privacy",
+    "tags": [
+      "smart",
+      "home",
+      "camera",
+      "doorbell",
+      "monitoring",
+      "surveillance",
+      "house"
+    ],
+    "description": "A doorbell camera with a glowing button stands by a small house."
+  },
+  {
+    "key": "connected-light",
+    "title": "Connected lighting",
+    "category": "Networks",
+    "tags": [
+      "smart",
+      "bulb",
+      "energy",
+      "wifi",
+      "wireless",
+      "home",
+      "light",
+      "lamp"
+    ],
+    "description": "Wireless signal arcs appear inside a glowing light bulb."
+  },
+  {
+    "key": "locked-folder",
+    "title": "Locked folder",
+    "category": "Data",
+    "tags": [
+      "folder",
+      "confidential",
+      "files",
+      "lock",
+      "access",
+      "documents",
+      "private"
+    ],
+    "description": "A padlock covers the front of a folder filled with documents."
+  },
+  {
+    "key": "archive-box",
+    "title": "File archive",
+    "category": "Data",
+    "tags": [
+      "storage",
+      "box",
+      "archive",
+      "organization",
+      "folders",
+      "records",
+      "papers"
+    ],
+    "description": "A stack of tabbed folders peeks out of a striped archive box."
+  },
+  {
+    "key": "database",
+    "title": "Database storage",
+    "category": "Data",
+    "tags": [
+      "database",
+      "storage",
+      "server",
+      "records",
+      "backup",
+      "disk",
+      "data"
+    ],
+    "description": "Stacked database cylinders have indicator lights and striped edges."
+  },
+  {
+    "key": "reader-mode",
+    "title": "Reader mode",
+    "category": "Privacy",
+    "tags": [
+      "reading",
+      "article",
+      "reader",
+      "browser",
+      "text",
+      "glasses",
+      "distraction"
+    ],
+    "description": "A pair of round glasses rests in front of an open browser article."
+  },
+  {
+    "key": "popup-blocker",
+    "title": "Pop-up blocker",
+    "category": "Threats",
+    "tags": [
+      "popup",
+      "block",
+      "ads",
+      "advertising",
+      "browser",
+      "spam",
+      "window"
+    ],
+    "description": "A stop sign blocks a stack of overlapping pop-up windows."
+  },
+  {
+    "key": "focus-mode",
+    "title": "Focus mode",
+    "category": "Devices",
+    "tags": [
+      "notification",
+      "bell",
+      "focus",
+      "silent",
+      "do-not-disturb",
+      "moon",
+      "quiet"
+    ],
+    "description": "A crescent moon and stars float beside a tilted notification bell."
   }
 ]

@@ -46,6 +46,21 @@ module.exports = function svgRoutes(Svg, token) {
   router.get('/catalog', catalog(Svg));
   router.get('/artwork/:slug', artwork(Svg));
 
+  router.get('/packs', async (req, res) => {
+    const { packs } = require('../../frontend/src/packs.js');
+    const keys = [...new Set(packs.flatMap(pack => pack.keys))];
+    const filter = { svg: { $type: 'string', $ne: '' } };
+    const records = await Svg.find({ ...filter, key: { $in: keys } }).select('key title tags').lean();
+    const byKey = new Map(records.map(item => [item.key, item]));
+    const groups = packs.map(pack => ({
+      slug: pack.slug, items: pack.keys.map(key => byKey.get(key)).filter(Boolean),
+    })).filter(group => group.items.length);
+    // Only transmit the first three available illustrations on each cover.
+    const covers = groups.flatMap(group => group.items.slice(0, 3).map(item => item.key));
+    const artwork = await Svg.find({ ...filter, key: { $in: covers } }).select('key svg').lean();
+    res.json({ groups, artwork });
+  });
+
   router.get('/topics', async (req, res) => {
     const groups = await Svg.aggregate([
       { $match: { category: { $type: 'string', $ne: '' }, svg: { $type: 'string', $ne: '' } } },

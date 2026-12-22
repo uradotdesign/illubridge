@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#202020"/></pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#202020" stroke-width="2"/></pattern>
+  </defs>
+  <g stroke="#202020" stroke-width="3.4" fill="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="182" cy="217" rx="118" ry="11" fill="#202020"/>
+    <path d="M89 93V182Q89 218 182 218T275 182V93Z"/>
+    <path d="M89 93V182Q89 218 182 218T275 182V93Z" fill="url(#dots)"/>
+    <path d="M89 93V116Q89 150 182 150T275 116V93Z" fill="#ff6037"/>
+    <ellipse cx="182" cy="94" rx="93" ry="32" fill="#202020"/>
+    <ellipse cx="182" cy="97" rx="69" ry="18" fill="#ff6037"/>
+    <rect x="144" y="162" width="76" height="28" rx="14" fill="#202020"/>
+    <path d="M164 176h1m16 0h1m16 0h1" stroke="#fff" stroke-width="7"/>
+    <path d="M144 43v9m19-23v35m19-45v55m19-40v24m19-15v9" stroke-width="9"/>
+    <path d="M60 122q-25 17 0 40m9-30q-13 10 0 20m237-39q25 17 0 40m-9-30q13 10 0 20" fill="none" stroke-width="5"/>
+    <path transform="translate(77 58) scale(1)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(289 41) scale(0.8)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(55 86) scale(0.45)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+  </g>
+</svg>

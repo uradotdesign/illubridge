@@ -1,16 +1,18 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { PhArrowLeft } from '@phosphor-icons/vue';
 import { accent, imageSource, normalize, validColor } from '../library';
 import { setHead } from '../head';
 import { artPath } from '../metadata';
+import { packs, packPath } from '../packs';
 import ArtworkDialog from '../components/ArtworkDialog.vue';
 import NotFoundView from './NotFoundView.vue';
 
 const route = useRoute();
 const router = useRouter();
 const item = ref(null);
+const pack = computed(() => packs.find(group => group.keys.includes(item.value?.key)));
 const related = ref([]);
 const status = ref('loading');
 const request = new AbortController();
@@ -52,6 +54,9 @@ onBeforeUnmount(() => request.abort());
   </div>
   <template v-else>
     <ArtworkDialog standalone :item="item" @tag="router.push({path:'/',query:{q:$event}})"/>
+    <RouterLink v-if="pack" class="pack-link" :style="{background:pack.paper}" :to="packPath(pack)">
+      <span>Part of the <strong>{{ pack.title }}</strong> pack</span><strong>View pack →</strong>
+    </RouterLink>
     <section v-if="related.length" class="related">
       <h2>More in {{ item.category }}</h2>
       <div class="gallery">
@@ -66,6 +71,8 @@ onBeforeUnmount(() => request.abort());
 <style scoped>
 .back { display:inline-flex; gap:8px; align-items:center; margin:32px 0; color:var(--muted); }
 .back:hover { color:var(--ink); }
+.pack-link { margin-top:28px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; border-radius:14px; padding:20px 24px; }
+.pack-link:hover strong:last-child { text-decoration:underline; }
 .related { margin-top:50px; }
 .related h2 { margin-bottom:24px; }
 </style>

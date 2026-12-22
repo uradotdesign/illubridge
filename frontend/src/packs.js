@@ -1,6 +1,16 @@
 // Shared with the Express host so each pack has a stable URL and metadata.
 export const packs = [
   {
+    slug: 'classroom', title: 'Digital classroom', paper: '#fae7ca',
+    description: 'Put together a lesson about joining a class, taking notes, working in groups and checking sources.',
+    keys: ['digital-notes', 'online-course', 'classroom-code', 'study-group', 'class-schedule', 'false-source'],
+  },
+  {
+    slug: 'gaming', title: 'Online gaming', paper: '#dceaf8',
+    description: 'Illustrate the online gaming experience from setting up a profile to chatting with teammates and reporting a player.',
+    keys: ['player-card', 'gamepad', 'voice-chat', 'party-invite', 'game-save', 'report-player'],
+  },
+  {
     slug: 'identity', title: 'Account access', paper: '#e8e5fb',
     description: 'Explain sign-in options with a fingerprint scan, access badge, PIN pad and account recovery tools.',
     keys: ['access-pass', 'fingerprint', 'pin-pad', 'password-manager', 'security-key', 'account-recovery'],

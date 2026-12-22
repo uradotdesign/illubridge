@@ -24,6 +24,68 @@ async function library(page, records) {
   });
 }
 
+test('create a pack from an empty browser across pages and filters, then arrange it', async ({ page }) => {
+  const records = Array.from({ length: 25 }, (_, i) => ({
+    ...first, _id: String(i).padStart(24, '0'), title: 'Lesson ' + i, key: 'lesson-' + i,
+    category: i === 24 ? 'Accounts' : 'Devices',
+  }));
+  await page.route(pattern, route => {
+    const params = new URL(route.request().url()).searchParams;
+    const filtered = records.filter(item => (!params.get('category') || item.category === params.get('category')) &&
+      item.title.includes(params.get('q') || ''));
+    const offset = (Number(params.get('page')) - 1) * 24;
+    return route.fulfill({ json: { items: filtered.slice(offset, offset + 24), total: filtered.length, topics: ['Accounts', 'Devices'] } });
+  });
+  await page.goto('/packs/new');
+  await page.getByLabel('Pick Lesson 0', { exact: true }).click();
+  await page.getByLabel('Next library page').click();
+  await page.getByLabel('Pick Lesson 24').click();
+  await page.getByLabel('Search library').fill('absent');
+  await expect(page.getByText('No matching illustrations')).toBeVisible();
+  await page.getByText('Clear filters').click();
+  await page.getByLabel('Library topic').selectOption('Accounts');
+  await expect(page.getByLabel('Pick Lesson 24')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByText('Add to pack').click();
+  await expect(page.locator('.caption')).toHaveText(['Lesson 0', 'Lesson 24']);
+  await page.getByRole('button', { name: 'Arrange' }).click();
+  await page.getByRole('listitem').first().press('ArrowDown');
+  await page.getByText('Apply order').click();
+  await expect(page.locator('.caption')).toHaveText(['Lesson 24', 'Lesson 0']);
+  const pending = page.waitForEvent('download');
+  await page.getByText('Download ZIP').click();
+  const files = unzipSync(await readFile(await (await pending).path()));
+  expect(Object.keys(files)).toEqual(['lesson-24.svg', 'lesson-0.svg', 'credits.txt']);
+  await page.getByText('Add artwork').click();
+  await expect(page.getByLabel('Pick Lesson 0', { exact: true })).toBeDisabled();
+  await page.getByLabel('Pick Lesson 2', { exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.caption')).toHaveText(['Lesson 24', 'Lesson 0']);
+  await expect(page.getByRole('link', { name: /Saved 0/ })).toBeVisible();
+});
+
+test('print sheets paginate the selection, retain credits and skip preview-only artwork', async ({ page }) => {
+  const records = Array.from({ length: 9 }, (_, i) => ({
+    ...first, _id: String(i).padStart(24, '0'), title: 'Card ' + i, exportable: i !== 1,
+  }));
+  await library(page, records);
+  await page.goto('/packs/shared#4878f4/' + records.map(item => item._id).join(','));
+  await page.getByLabel('Include Card 0').uncheck();
+  await page.getByText('Print sheet').click();
+  await page.getByLabel('Sheet title').fill('Study guide');
+  await expect(page.locator('.sheet')).toHaveCount(2);
+  await expect(page.locator('.sheet h2')).toHaveText(['Study guide', 'Study guide']);
+  await expect(page.locator('figure')).toHaveCount(7);
+  await expect(page.locator('figcaption').first()).toContainText('Card 2');
+  await expect(page.locator('figcaption').first()).toContainText('Studio · Test license');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('banner', { includeHidden: true })).toBeHidden();
+  const pdf = await page.pdf({ format: 'A4' });
+  expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(2);
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByText('Back to pack').click();
+  await expect(page.getByLabel('Include Card 0')).not.toBeChecked();
+});
+
 test('browse a curated pack and download just the chosen artwork with its credit', async ({ page }) => {
   await library(page, [second, first]);
   await page.goto('/packs');

@@ -1,0 +1,169 @@
+[
+  {
+    "key": "private-browsing",
+    "title": "Private browsing",
+    "category": "Privacy",
+    "tags": [
+      "incognito",
+      "online",
+      "browser",
+      "laptop",
+      "vpn"
+    ],
+    "description": "A person wearing round glasses works behind a laptop with a lock on its lid."
+  },
+  {
+    "key": "password-manager",
+    "title": "Password manager",
+    "category": "Accounts",
+    "tags": [
+      "login",
+      "credentials",
+      "key",
+      "passphrase",
+      "authentication"
+    ],
+    "description": "A large key and a password field float in front of a browser window."
+  },
+  {
+    "key": "two-factor",
+    "title": "Two-factor authentication",
+    "category": "Accounts",
+    "tags": [
+      "phone",
+      "mobile",
+      "otp",
+      "2fa",
+      "login",
+      "password",
+      "verification"
+    ],
+    "description": "A hand holds a phone with a verification code and a checkmark."
+  },
+  {
+    "key": "encrypted-mail",
+    "title": "Encrypted email",
+    "category": "Privacy",
+    "tags": [
+      "message",
+      "encryption",
+      "communication",
+      "envelope",
+      "secure",
+      "mail"
+    ],
+    "description": "A sealed envelope with a padlock and a letter inside."
+  },
+  {
+    "key": "phishing",
+    "title": "Phishing",
+    "category": "Threats",
+    "tags": [
+      "scam",
+      "bait",
+      "hook",
+      "spam",
+      "email",
+      "link"
+    ],
+    "description": "A fishing hook lifts a suspicious envelope out of the water."
+  },
+  {
+    "key": "secure-network",
+    "title": "Secure network",
+    "category": "Networks",
+    "tags": [
+      "vpn",
+      "internet",
+      "globe",
+      "wifi",
+      "connection"
+    ],
+    "description": "A shield with a checkmark guards a globe in orbit."
+  },
+  {
+    "key": "anonymous",
+    "title": "Online anonymity",
+    "category": "Privacy",
+    "tags": [
+      "identity",
+      "anonymous",
+      "mask",
+      "person",
+      "incognito",
+      "hidden",
+      "hoodie"
+    ],
+    "description": "A hooded person wears dark glasses and a face covering."
+  },
+  {
+    "key": "cloud-backup",
+    "title": "Cloud backup",
+    "category": "Data",
+    "tags": [
+      "files",
+      "storage",
+      "archive",
+      "folder",
+      "recovery",
+      "upload",
+      "sync"
+    ],
+    "description": "A file folder and an upload arrow sit beneath a cloud."
+  },
+  {
+    "key": "malware",
+    "title": "Malware detection",
+    "category": "Threats",
+    "tags": [
+      "spyware",
+      "bug",
+      "virus",
+      "scan",
+      "magnifier",
+      "antivirus"
+    ],
+    "description": "A magnifying glass reveals a bug on a computer screen."
+  },
+  {
+    "key": "device-lock",
+    "title": "Device lock",
+    "category": "Devices",
+    "tags": [
+      "mobile",
+      "fingerprint",
+      "touch",
+      "biometrics",
+      "unlock",
+      "smartphone"
+    ],
+    "description": "A large fingerprint fills the screen of a smartphone."
+  },
+  {
+    "key": "file-shredding",
+    "title": "File shredding",
+    "category": "Data",
+    "tags": [
+      "delete",
+      "remove",
+      "document",
+      "erase",
+      "secure",
+      "trash"
+    ],
+    "description": "A striped paper shredder cuts a document into strips."
+  },
+  {
+    "key": "public-wifi",
+    "title": "Public Wi-Fi",
+    "category": "Networks",
+    "tags": [
+      "router",
+      "wireless",
+      "hotspot",
+      "connection",
+      "internet"
+    ],
+    "description": "A router with two antennas broadcasts a Wi-Fi signal."
+  }
+]

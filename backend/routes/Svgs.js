@@ -1,23 +1,9 @@
 const { timingSafeEqual } = require('node:crypto');
 const express = require('express');
 const { isObjectIdOrHexString } = require('mongoose');
-const { SaxesParser } = require('saxes');
+const { readArtwork } = require('../validation');
+const catalog = require('./catalog');
 const pageSize = 24;
-
-// Validate document structure only. Consumers must still treat SVG as untrusted.
-function isSvg(value) {
-  if (typeof value !== 'string') return false;
-  const parser = new SaxesParser({ xmlns: true });
-  let root;
-  parser.on('doctype', () => { throw new Error('Unsupported doctype'); });
-  parser.on('opentag', (tag) => { root ??= tag; });
-  try {
-    parser.write(value).close();
-    return root.local === 'svg' && (!root.uri || root.uri === 'http://www.w3.org/2000/svg');
-  } catch {
-    return false;
-  }
-}
 
 module.exports = function svgRoutes(Svg, token) {
   const router = express.Router();
@@ -34,8 +20,9 @@ module.exports = function svgRoutes(Svg, token) {
   }
 
   function validate(req, res, next) {
-    if (!isSvg(req.body?.svg)) {
-      return res.status(400).json({ error: 'A valid SVG document is required' });
+    req.artwork = readArtwork(req.body);
+    if (!req.artwork) {
+      return res.status(400).json({ error: 'Check the metadata and use a static SVG with no scripts, external files or styles.' });
     }
     next();
   }
@@ -50,6 +37,19 @@ module.exports = function svgRoutes(Svg, token) {
   router.param('id', (req, res, next, id) => {
     if (!isObjectIdOrHexString(id)) return res.status(400).json({ error: 'Invalid ID' });
     next();
+  });
+
+  router.get('/catalog', catalog(Svg));
+
+  router.get('/topics', async (req, res) => {
+    const groups = await Svg.aggregate([
+      { $match: { category: { $type: 'string', $ne: '' }, svg: { $type: 'string', $ne: '' } } },
+      { $sort: { _id: 1 } },
+      { $group: { _id: '$category', total: { $sum: 1 }, cover: { $first: '$svg' } } },
+      { $sort: { _id: 1 } },
+      { $limit: 100 },
+    ]);
+    res.json(groups);
   });
 
   router.get('/', async (req, res) => {
@@ -68,14 +68,14 @@ module.exports = function svgRoutes(Svg, token) {
   });
 
   router.post('/new', authorize, ...body, async (req, res) => {
-    const record = await Svg.create({ svg: req.body.svg });
+    const record = await Svg.create(req.artwork);
     res.status(201).json(record);
   });
 
   router.put('/update/:id', authorize, ...body, async (req, res) => {
     const updated = await Svg.findByIdAndUpdate(
       req.params.id,
-      { $set: { svg: req.body.svg } },
+      { $set: req.artwork },
       { returnDocument: 'after', runValidators: true },
     );
     sendRecord(res, updated);

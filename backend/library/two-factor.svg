@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#202020"/></pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#202020" stroke-width="2"/></pattern>
+  </defs>
+  <g stroke="#202020" stroke-width="3.4" fill="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="171" cy="132" r="100" fill="url(#dots)" stroke="none"/>
+    <path d="M88 214l28-48-3-65q1-19 12-17 9 1 13 27l56 8 22 63-48 28-12 27Z"/>
+    <g transform="rotate(11 186 129)">
+      <rect x="131" y="25" width="109" height="189" rx="18" fill="#202020"/>
+      <rect x="139" y="23" width="107" height="188" rx="17"/>
+      <rect x="147" y="32" width="91" height="168" rx="12" fill="#ff6037"/>
+      <path d="M178 40h27m-22 152h21" stroke-width="5"/>
+      <circle cx="193" cy="139" r="28"/><path d="M179 140l10 9 19-22" stroke-width="7" fill="none"/>
+    </g>
+    <path d="M95 209q-3-23 13-50l11-22 8-35q4-14 14-7 9 6 4 26l-4 26q18 29-1 54"/>
+    <path d="M129 107q2-10 7-9l2 11-6 7-5-2m-20 52 12 2" fill="none" stroke-width="2"/>
+    <path d="M247 121q16 3 7 17l-16 16q-13 7-16-5-3-9 25-28Zm-5 30q15 1 7 14l-16 13q-10 5-14-5-2-8 23-22Zm-10 26q13-1 11 11l-14 12q-12 6-13-6-1-7 16-17Z"/>
+    <path d="M57 228l34-40 84 40-5 9H57Z" fill="#202020"/><path d="M75 213l9-12 70 35" fill="none" stroke="#fff" stroke-width="2"/>
+    <g transform="rotate(-5 248 78)"><path d="M202 52h95q12 0 12 12v28q0 10-12 10h-48l-20 13 2-13h-29q-10 0-10-10V64q0-12 10-12Z"/>
+    <circle cx="213" cy="77" r="4" fill="#202020"/><circle cx="232" cy="77" r="4" fill="#202020"/><circle cx="251" cy="77" r="4" fill="#202020"/><circle cx="270" cy="77" r="4" fill="#202020"/><path d="M289 67v20"/></g>
+    <path d="M116 65l-15-15m27 6-7-22m-11 44-20-4" fill="none"/>
+    <path transform="translate(64 127) scale(0.92)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(289 173) scale(0.74)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+    <path transform="translate(272 201) scale(0.38)" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z" fill="#202020"/>
+  </g>
+</svg>

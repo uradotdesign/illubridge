@@ -20,7 +20,7 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
-export async function download(item, format = 'svg', width = 1440) {
+export async function download(item, format = 'svg', width = 1440, background = '') {
   try {
     const source = markup(item);
     if (format === 'svg') {
@@ -34,7 +34,12 @@ export async function download(item, format = 'svg', width = 1440) {
       if (!Number.isFinite(ratio) || ratio <= 0 || width * ratio > 8192) throw new Error();
       canvas.width = width;
       canvas.height = Math.round(width * ratio);
-      canvas.getContext('2d').drawImage(img, 0, 0, width, canvas.height);
+      const ctx = canvas.getContext('2d');
+      if (background) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0, width, canvas.height);
       const blob = await new Promise(resolve => canvas.toBlob(resolve));
       if (!blob) throw new Error();
       save(blob, filename(item) + '.png');

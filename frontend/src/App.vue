@@ -15,6 +15,7 @@ watch(() => route.fullPath, () => { open.value = false; });
       <nav :class="{open}" id="navigation" @click="open = false">
         <RouterLink to="/">Illustrations</RouterLink>
         <RouterLink to="/collections">Collections</RouterLink>
+        <RouterLink to="/guide">Guide</RouterLink>
         <RouterLink to="/about">About</RouterLink>
       </nav>
       <div class="utilities">
@@ -29,6 +30,6 @@ watch(() => route.fullPath, () => { open.value = false; });
     </div>
   </header>
   <main class="wrap" id="main"><RouterView :key="route.path"/></main>
-  <footer class="wrap"><span>Illubridge</span><RouterLink to="/about">Usage &amp; credits</RouterLink><RouterLink to="/manage">Manage library</RouterLink></footer>
+  <footer class="wrap"><span>Illubridge</span><RouterLink to="/guide">Guide</RouterLink><RouterLink to="/about">Usage &amp; credits</RouterLink><RouterLink to="/manage">Manage library</RouterLink></footer>
   <div role="status" :class="{ toast: notice }">{{ notice }}</div>
 </template>

@@ -23,14 +23,16 @@ npm run dev
 
 Visit the URL printed by Vite. The development server proxies `/svgs` to port 3000. If you change the backend port, update the proxy in `frontend/vite.config.js` too. The existing `npm run serve` command still starts Vite.
 
-The optional seed command adds the 12 original SVGs in `backend/library` to the configured database. It only inserts missing keys, preserving edits and unrelated records. Running it after deleting a starter illustration restores that illustration. These files are a new collection, separate from the old hosted database.
+The optional seed command adds the 24 original SVGs in `backend/library` to the configured database. It only inserts missing keys, preserving edits and unrelated records. Running it after deleting a starter illustration restores that illustration. These files are a new collection, separate from the old hosted database.
 
 ## Library controls
 
 - Press `/` to search titles, descriptions, tags and topics. Search terms, sorting and topic filters persist in the URL.
-- Open a card and use the arrow keys to browse the loaded results. Escape closes the preview. Copy link includes the current accent color.
+- Open a card and use the arrow keys to browse the loaded results. Escape closes the preview. Shuffle picks from all matching results, including later pages.
+- Choose Full page for a permanent illustration URL and related artwork. Copy link includes the current accent color. The guide at `/guide` includes a live preview.
+- Enter a six-digit hex color or choose a swatch. PNG exports support custom widths from 32 to 4096 pixels, transparent backgrounds and three solid backgrounds.
 - Bookmark up to 100 illustrations per browser. Bookmarks and color choices sync across tabs on the same origin. The unfiltered Saved page lets you remove unavailable bookmarks. Download all exports the saved set with the accent color selected when the export started. Preview-only files are excluded.
-- In `/manage`, select a static SVG, enter a title and topic, and add tags, alt text, creator and license details. The editor uses the server write token entered for this session. It does not persist that token in browser storage. Use HTTPS outside localhost.
+- In `/manage`, drop or select a static SVG, enter a title and topic, and add tags, alt text, creator and license details. Press Enter or comma to add a tag. The editor uses the server write token entered for this session. It does not persist that token in browser storage. Use HTTPS outside localhost.
 - Use `#ff6037` for editable accents in the source artwork. Use presentation attributes instead of CSS classes, embed a viewBox, and convert fonts to outlines. Only a static subset of SVG is accepted. The editor limits files to 250 KiB within the 256 KiB request limit.
 - Confirm distribution rights and set each illustration’s license before public release. The starter set has no assigned license.
 
@@ -39,6 +41,7 @@ The optional seed command adds the 12 original SVGs in `backend/library` to the 
 - Set `MONGODB_URI` in the backend environment, including the intended database name. Revoke the credential committed in earlier revisions before deploying. Removing it from the current source leaves it in Git history.
 - Leave `SVG_WRITE_TOKEN` empty for read-only operation. To enable changes, generate a long random secret and send it as a bearer token from a trusted client over HTTPS. Keep it out of the frontend and all public build variables. Reads are public.
 - For a single server, run `npm run build` in `frontend/`, set `SERVE_FRONTEND=true` in the backend environment, then run `npm start` in `backend/`. Set `HOST=127.0.0.1` for local access or a local reverse proxy.
+- Set `SITE_URL` to the public origin (for example, `https://example.org`) for absolute canonical and social links. Express serves page metadata, structured data, `/robots.txt` and a database-backed `/sitemap.xml`. Without this setting the sitemap returns 503. Keep `frontend/src/metadata.js` and `frontend/package.json` alongside the built frontend for the Node host. Static hosting only updates metadata after JavaScript loads.
 - For separate hosting, serve `frontend/dist` with an SPA fallback and route `/svgs` and its subpaths to Express on the same origin. The gallery uses data URLs for images. Allow `data:` in the site's `img-src` policy.
 - The API accepts XML documents with an SVG root and no doctype. Treat all returned markup as untrusted. Render it as an image and avoid inserting it into the page as HTML. See [SVG as an image](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image).
 
@@ -49,6 +52,7 @@ The optional seed command adds the 12 original SVGs in `backend/library` to the 
 | GET | `/healthz` | Database readiness, 200 or 503 |
 | GET | `/svgs/catalog` | Search results with total count and available topics |
 | GET | `/svgs/topics` | Topic covers and counts |
+| GET | `/svgs/artwork/:slug` | Illustration by starter key or MongoDB ID and up to four related items |
 | GET | `/svgs` | Up to 24 documents ordered by ascending MongoDB ID |
 | GET | `/svgs/get/:id` | One document |
 | POST | `/svgs/new` | Created document, status 201 |
@@ -75,5 +79,5 @@ All writes require `Authorization: Bearer <token>`. POST and PUT require `Conten
 In each package, run `npm ci --ignore-scripts`, `npm run lint` and `npm audit`.
 
 - In `backend/`, run `npm test`. Set `TEST_MONGODB_URI` to a disposable local MongoDB server to include the integration test. It creates and drops a uniquely named test database.
-- In `frontend/`, run `npx playwright install --only-shell chromium`, `npm run build` and `npm test`. Playwright tests the production bundle with fixture responses.
+- In `frontend/`, run `npx playwright install --only-shell chromium`, `npm run build` and `npm test`. Playwright tests the production bundle with fixture responses. Set `PLAYWRIGHT_PORT` if port 4173 is busy.
 - GitHub Actions runs both suites for pull requests and pushes to main. Dependabot checks npm and workflow dependencies weekly.

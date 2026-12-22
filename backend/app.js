@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 const Svg = require('./models/Svgs');
 const svgRoutes = require('./routes/Svgs');
 
-function createApp({ model = Svg, writeToken, publicDir } = {}) {
+function createApp({ model = Svg, writeToken, publicDir, siteUrl } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -21,13 +21,7 @@ function createApp({ model = Svg, writeToken, publicDir } = {}) {
   app.use('/svgs', svgRoutes(model, writeToken));
 
   if (publicDir) {
-    app.use((req, res, next) => {
-      res.set('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
-      next();
-    });
-    app.use('/assets', express.static(path.join(publicDir, 'assets'), { maxAge: '1y', immutable: true }));
-    app.use(express.static(publicDir));
-    app.get(['/saved', '/about', '/collections', '/manage'], (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
+    require('./site')(app, model, publicDir, siteUrl);
   } else {
     app.get('/', (req, res) => res.send('Homepage'));
   }
@@ -59,7 +53,8 @@ async function start() {
     return;
   }
   await mongoose.connect(MONGODB_URI);
-  const server = createApp({ writeToken: SVG_WRITE_TOKEN, publicDir }).listen(port, process.env.HOST);
+  const app = createApp({ writeToken: SVG_WRITE_TOKEN, publicDir, siteUrl: process.env.SITE_URL });
+  const server = app.listen(port, process.env.HOST);
   await once(server, 'listening');
   console.log(`Listening on port ${port}`);
 }
@@ -67,7 +62,7 @@ async function start() {
 if (require.main === module) {
   start().catch(async (err) => {
     // Connection errors may include credentials or hostnames.
-    console.error('Startup failed. Check MONGODB_URI, HOST and PORT.', err.name);
+    console.error('Startup failed. Check MONGODB_URI, HOST, PORT and SITE_URL.', err.name);
     process.exitCode = 1;
     await mongoose.disconnect();
   });

@@ -1,10 +1,14 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const { mkdtemp, copyFile, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const path = require('node:path');
 const mongoose = require('mongoose');
 const createApp = require('../app');
 const Svg = require('../models/Svgs');
 const seed = require('../seed');
+const entries = require('../library/catalog.json');
 
 const id = '0123456789abcdef01234567';
 const svg = '<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>';
@@ -85,6 +89,37 @@ test('database errors return a generic JSON response', async t => {
   assert.deepEqual(await response.json(), { error: 'Unable to process request' });
 });
 
+test('frontend host returns page metadata, canonical URLs and a public sitemap', async t => {
+  const publicDir = await mkdtemp(path.join(tmpdir(), 'illubridge-'));
+  t.after(() => rm(publicDir, { recursive: true }));
+  await copyFile(path.resolve(__dirname, '../../frontend/index.html'), path.join(publicDir, 'index.html'));
+  const item = { key: 'mail', title: 'Mail & messages', description: 'A "letter" </script>' };
+  const query = value => ({ select: () => ({ lean: async () => value }) });
+  const model = {
+    findOne: filter => query(filter.key === 'mail' ? item : null),
+    find: () => query([item, { _id: id }]),
+  };
+  const request = await client(t, { publicDir, model, siteUrl: 'https://example.test/' });
+  const html = await (await request('/illustrations/mail?color=red')).text();
+  assert.ok(html.includes('<title>Mail &amp; messages · Illubridge</title>'));
+  assert.ok(html.includes('rel="canonical" href="https://example.test/illustrations/mail"'));
+  assert.ok(html.includes('property="og:image" content="https://example.test/social.png"'));
+  assert.equal(html.match(/name="description"/g).length, 1);
+  assert.equal(JSON.parse(html.match(/ld\+json">(.+?)<\/script>/)[1]).description, item.description);
+  assert.equal((await request('/illustrations/missing')).status, 404);
+  assert.equal((await request('/unknown')).status, 404);
+  assert.ok((await (await request('/guide/')).text()).includes('rel="canonical" href="https://example.test/guide"'));
+  for (const url of ['/saved', '/manage', '/?q=abc']) {
+    assert.ok((await (await request(url)).text()).includes('noindex,follow'));
+  }
+  assert.ok((await (await request('/robots.txt')).text()).includes('Sitemap: https://example.test/sitemap.xml'));
+  const sitemap = await (await request('/sitemap.xml')).text();
+  for (const url of ['/guide', '/illustrations/mail', '/illustrations/' + id]) {
+    assert.ok(sitemap.includes('<loc>https://example.test' + url + '</loc>'));
+  }
+  assert.doesNotMatch(sitemap, /manage|saved/);
+});
+
 test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, async t => {
   const dbName = 'illubridge_test_' + new mongoose.Types.ObjectId();
   await mongoose.connect(process.env.TEST_MONGODB_URI, { dbName, serverSelectionTimeoutMS: 5000 });
@@ -122,8 +157,15 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
   assert.equal(firstPage.total, 24);
   assert.equal(firstPage.items.length, 24);
   const count = await seed();
-  assert.equal(count, 12);
-  assert.equal((await catalog('page=2')).items.length, 12);
+  assert.equal(count, entries.length);
+  assert.equal((await catalog('page=2')).items.length, Math.min(entries.length, 24));
+  for (const entry of entries) {
+    const { item, related } = await (await request('/svgs/artwork/' + entry.key)).json();
+    assert.equal(item.title, entry.title);
+    assert.equal(item.exportable, true);
+    assert.ok(related.every(other => other._id !== item._id));
+  }
+  assert.equal((await request('/svgs/artwork/absent')).status, 404);
   const filtered = await catalog('category=Accounts&q=verification%20phone');
   assert.equal(filtered.total, 1);
   assert.equal(filtered.items[0].exportable, true);
@@ -131,7 +173,8 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
   assert.equal((await catalog('q=.*')).total, 0);
   const lowerCase = await catalog('category=accounts');
   assert.equal(lowerCase.total, lowerCase.items.length);
-  assert.equal(lowerCase.total, 2);
+  const accounts = entries.filter(entry => entry.category === 'Accounts').length;
+  assert.equal(lowerCase.total, accounts);
   assert.equal((await catalog('ids=')).total, 0);
   const id = filtered.items[0]._id;
   assert.equal((await catalog('ids=' + id)).total, 1);
@@ -139,7 +182,7 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
   assert.deepEqual((await catalog('ids=' + selection)).unavailable, [_id]);
   assert.equal((await catalog('ids=' + selection + '&category=Accounts')).unavailable, undefined);
   const groups = await (await request('/svgs/topics')).json();
-  assert.equal(groups.find(g => g._id === 'Accounts').total, 2);
+  assert.equal(groups.find(g => g._id === 'Accounts').total, accounts);
   const changes = { svg, title: 'Edited phone', tags: ['OTP', '  otp '], key: 'ignored' };
   const edit = await request('/svgs/update/' + id, 'PUT', changes, token);
   assert.equal(edit.status, 200);

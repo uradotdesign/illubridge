@@ -3,6 +3,7 @@ const express = require('express');
 const { isObjectIdOrHexString } = require('mongoose');
 const { readArtwork } = require('../validation');
 const catalog = require('./catalog');
+const { artwork } = require('./artwork');
 const { etag, matchRevision, conflict } = require('./revisions');
 const pageSize = 24;
 
@@ -43,6 +44,7 @@ module.exports = function svgRoutes(Svg, token) {
   });
 
   router.get('/catalog', catalog(Svg));
+  router.get('/artwork/:slug', artwork(Svg));
 
   router.get('/topics', async (req, res) => {
     const groups = await Svg.aggregate([

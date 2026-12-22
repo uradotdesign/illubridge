@@ -333,5 +333,179 @@
       "block"
     ],
     "description": "A ringing telephone receiver hovers above a stop symbol."
+  },
+  {
+    "key": "travel-id",
+    "title": "Travel documents",
+    "category": "Accounts",
+    "tags": [
+      "passport",
+      "id",
+      "identity",
+      "travel",
+      "flight",
+      "ticket"
+    ],
+    "description": "A passport with a globe on its cover rests against a boarding pass."
+  },
+  {
+    "key": "pocket-router",
+    "title": "Portable router",
+    "category": "Networks",
+    "tags": [
+      "wifi",
+      "hotspot",
+      "internet",
+      "wireless",
+      "travel",
+      "signal"
+    ],
+    "description": "Wireless signal arcs rise above a pocket router with a telescoping antenna."
+  },
+  {
+    "key": "bag-tracker",
+    "title": "Luggage tracker",
+    "category": "Devices",
+    "tags": [
+      "travel",
+      "luggage",
+      "tracker",
+      "bluetooth",
+      "suitcase",
+      "tag"
+    ],
+    "description": "A round tracking tag hangs from the handle of a wheeled suitcase."
+  },
+  {
+    "key": "tap-to-pay",
+    "title": "Contactless payment",
+    "category": "Devices",
+    "tags": [
+      "payment",
+      "card",
+      "nfc",
+      "tap",
+      "phone",
+      "wallet",
+      "shopping"
+    ],
+    "description": "A bank card sends a contactless signal to a payment terminal."
+  },
+  {
+    "key": "fake-store",
+    "title": "Fake storefront",
+    "category": "Threats",
+    "tags": [
+      "shop",
+      "scam",
+      "fraud",
+      "shopping",
+      "store",
+      "warning"
+    ],
+    "description": "A warning sign stands beside an online store with a striped awning."
+  },
+  {
+    "key": "digital-receipt",
+    "title": "Digital receipt",
+    "category": "Data",
+    "tags": [
+      "shopping",
+      "invoice",
+      "purchase",
+      "expense",
+      "receipt",
+      "bill"
+    ],
+    "description": "A long itemized receipt curls around a checked coin."
+  },
+  {
+    "key": "video-meeting",
+    "title": "Video meeting",
+    "category": "Networks",
+    "tags": [
+      "remote",
+      "conference",
+      "video",
+      "call",
+      "laptop",
+      "meeting",
+      "work"
+    ],
+    "description": "A person in a video call appears on a laptop beside a camera icon."
+  },
+  {
+    "key": "secure-chat",
+    "title": "Secure messaging",
+    "category": "Privacy",
+    "tags": [
+      "private",
+      "chat",
+      "lock",
+      "encryption",
+      "message",
+      "conversation",
+      "work"
+    ],
+    "description": "Two overlapping speech bubbles show a padlock and a typing indicator."
+  },
+  {
+    "key": "external-drive",
+    "title": "External drive",
+    "category": "Data",
+    "tags": [
+      "disk",
+      "hardware",
+      "backup",
+      "storage",
+      "usb",
+      "files"
+    ],
+    "description": "A portable hard drive connects to a coiled USB cable."
+  },
+  {
+    "key": "muted-mic",
+    "title": "Muted microphone",
+    "category": "Devices",
+    "tags": [
+      "remote",
+      "microphone",
+      "mute",
+      "sound",
+      "audio",
+      "call",
+      "recording"
+    ],
+    "description": "A diagonal bar crosses a studio microphone on a stand."
+  },
+  {
+    "key": "hidden-profile",
+    "title": "Hidden profile",
+    "category": "Accounts",
+    "tags": [
+      "profile",
+      "identity",
+      "account",
+      "anonymous",
+      "person",
+      "visibility",
+      "social"
+    ],
+    "description": "A profile card sits behind a crossed-out eye."
+  },
+  {
+    "key": "vanishing-message",
+    "title": "Disappearing messages",
+    "category": "Privacy",
+    "tags": [
+      "timer",
+      "chat",
+      "social",
+      "temporary",
+      "time",
+      "message",
+      "delete"
+    ],
+    "description": "A sand timer overlaps a fading speech bubble."
   }
 ]

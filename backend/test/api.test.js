@@ -64,7 +64,8 @@ test('rejects invalid JSON, malformed SVG and oversized bodies before writing', 
 
 test('catalog rejects invalid pagination, sort keys and selections', async t => {
   const request = await client(t, { model: {} });
-  for (const params of ['page=0', 'q=a&q=b', 'ids=bad', 'sort=constructor', 'q=' + 'a'.repeat(81)]) {
+  for (const params of ['page=0', 'q=a&q=b', 'ids=bad', 'sort=constructor', 'q=' + 'a'.repeat(81),
+    'keys=', 'keys=a&keys=b', 'keys=a,!', 'keys=a&ids=' + id, 'keys=' + Array(25).fill('abc').join(',')]) {
     assert.equal((await request('/svgs/catalog?' + params)).status, 400);
   }
 });
@@ -109,15 +110,15 @@ test('frontend host returns page metadata, canonical URLs and a public sitemap',
   assert.equal((await request('/illustrations/missing')).status, 404);
   assert.equal((await request('/unknown')).status, 404);
   assert.ok((await (await request('/guide/')).text()).includes('rel="canonical" href="https://example.test/guide"'));
-  for (const url of ['/saved', '/manage', '/?q=abc']) {
+  for (const url of ['/saved', '/manage', '/?q=abc', '/packs/new', '/packs/shared']) {
     assert.ok((await (await request(url)).text()).includes('noindex,follow'));
   }
   assert.ok((await (await request('/robots.txt')).text()).includes('Sitemap: https://example.test/sitemap.xml'));
   const sitemap = await (await request('/sitemap.xml')).text();
-  for (const url of ['/guide', '/illustrations/mail', '/illustrations/' + id]) {
+  for (const url of ['/guide', '/packs', '/packs/travel', '/illustrations/mail', '/illustrations/' + id]) {
     assert.ok(sitemap.includes('<loc>https://example.test' + url + '</loc>'));
   }
-  assert.doesNotMatch(sitemap, /manage|saved/);
+  assert.doesNotMatch(sitemap, /manage|saved|packs\/(new|shared)/);
 });
 
 test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, async t => {
@@ -158,6 +159,11 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
   assert.equal(firstPage.items.length, 24);
   const count = await seed();
   assert.equal(count, entries.length);
+  const { packs } = require('../../frontend/src/packs.js');
+  const keys = packs.flatMap(pack => pack.keys);
+  const packItems = await catalog('keys=' + keys.join(','));
+  assert.deepEqual(new Set(packItems.items.map(item => item.key)), new Set(keys));
+  assert.equal((await catalog('keys=travel-id,travel-id,missing')).total, 1);
   assert.equal((await catalog('page=2')).items.length, Math.min(entries.length, 24));
   for (const entry of entries) {
     const { item, related } = await (await request('/svgs/artwork/' + entry.key)).json();

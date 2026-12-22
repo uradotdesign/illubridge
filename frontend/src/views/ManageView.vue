@@ -1,8 +1,12 @@
 <script setup>
-import { ref, onMounted } from 'vue';
-import { catalog, imageSource, notify } from '../library';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { onBeforeRouteLeave } from 'vue-router';
+import { catalog, imageSource, notify, saved } from '../library';
 const blank = () => ({ title: '', category: '', credit: '', license: '', description: '', tags: '', svg: '' });
 const draft = ref(blank());
+const original = ref(JSON.stringify(draft.value));
+const dirty = computed(() => JSON.stringify(draft.value) !== original.value);
+const conflict = ref(false);
 const token = ref('');
 const busy = ref(false);
 const confirming = ref(false);
@@ -13,6 +17,19 @@ const items = ref([]);
 const page = ref(1);
 const total = ref(0);
 let revision = 0;
+
+function canLeave() {
+  return !busy.value && (!dirty.value || window.confirm('Discard unsaved changes to this illustration?'));
+}
+function beforeUnload(event) {
+  if (dirty.value || busy.value) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+}
+onBeforeRouteLeave(canLeave);
+onMounted(() => window.addEventListener('beforeunload', beforeUnload));
+onUnmounted(() => window.removeEventListener('beforeunload', beforeUnload));
 
 async function list(next = 1) {
   const version = ++revision;
@@ -26,11 +43,25 @@ async function list(next = 1) {
 }
 onMounted(() => list());
 function edit(item) {
-  if (busy.value) return;
+  if (canLeave()) reset(item);
+}
+function reset(item) {
   error.value = '';
+  conflict.value = false;
   confirming.value = false;
   file.value.value = '';
   draft.value = item ? { ...blank(), ...item, tags: item.tags.join(', ') } : blank();
+  original.value = JSON.stringify(draft.value);
+}
+async function reload() {
+  busy.value = true;
+  try {
+    const { items: latest } = await catalog({ ids: draft.value._id });
+    reset(latest[0]);
+    if (!latest.length) notify('This illustration was deleted.');
+    await list(page.value);
+  } catch { error.value = 'Could not reload. Your edits are still here.'; }
+  finally { busy.value = false; }
 }
 async function pickFile(event) {
   const chosen = event.target.files[0];
@@ -41,11 +72,17 @@ async function pickFile(event) {
     return;
   }
   error.value = '';
-  draft.value.svg = await chosen.text();
-  if (!draft.value.title) draft.value.title = chosen.name.replace(/\.svg$/i, '').replace(/[-_]/g, ' ');
+  busy.value = true;
+  try {
+    draft.value.svg = await chosen.text();
+    if (!draft.value.title) draft.value.title = chosen.name.replace(/\.svg$/i, '').replace(/[-_]/g, ' ');
+  } catch {
+    event.target.value = '';
+    error.value = 'Could not read this file. Please choose it again.';
+  } finally { busy.value = false; }
 }
 async function submit(remove = false) {
-  if (busy.value) return;
+  if (busy.value || conflict.value) return;
   const item = draft.value;
   if (!token.value.trim()) {
     error.value = 'Enter the library write token.';
@@ -61,17 +98,22 @@ async function submit(remove = false) {
   try {
     const response = await fetch('/svgs/' + path, {
       method: remove ? 'DELETE' : item._id ? 'PUT' : 'POST',
-      headers: { Authorization: 'Bearer ' + token.value.trim(), 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: 'Bearer ' + token.value.trim(),
+        'Content-Type': 'application/json',
+        ...(item.etag && { 'If-Match': item.etag }),
+      },
       body: remove ? undefined : JSON.stringify({ ...item, tags: item.tags.split(',').map(t => t.trim()).filter(Boolean) }),
     });
     if (!response.ok) {
       const data = await response.json();
+      conflict.value = response.status === 412;
       error.value = response.status === 401 ? 'The write token is incorrect.' : data.error;
       return;
     }
+    if (remove && saved.value.includes(item._id)) saved.value = saved.value.filter(id => id !== item._id);
     notify(remove ? 'Illustration deleted' : 'Illustration saved');
-    busy.value = false;
-    edit();
+    reset();
     query.value = '';
     await list();
   } catch { error.value = 'Could not reach the library. Try again.'; }
@@ -105,7 +147,8 @@ async function submit(remove = false) {
         <label>Write token<input v-model="token" type="password" required autocomplete="off"></label>
         <small>Use the SVG_WRITE_TOKEN configured on the server. Leaving this page clears the token.</small>
         <p v-if="error" role="alert">{{ error }}</p>
-        <div v-if="confirming" class="confirm">
+        <button v-if="conflict" type="button" class="outline" @click="reload">Discard draft and reload</button>
+        <div v-else-if="confirming" class="confirm">
           <p>Delete “{{ draft.title }}” permanently?</p>
           <button type="button" class="outline" @click="confirming = false">Cancel</button>
           <button type="button" class="danger" @click="submit(true)">Confirm deletion</button>

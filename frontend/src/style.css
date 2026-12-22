@@ -94,6 +94,8 @@ article { position:relative; min-width:0; }
 .compact .bookmark { top:3px; right:3px; }
 .compact .bookmark svg { width:17px; }
 .more { display:flex; margin:40px auto; }
+.missing-saved { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px; }
+.missing-saved button { font-size:14px; padding:8px 12px; color:var(--ink); }
 .skeleton { animation:pulse 1.2s ease infinite alternate; }
 @keyframes pulse { to { opacity:.4; } }
 .primary, .outline { display:inline-flex; align-items:center; justify-content:center; gap:9px; font-size:15px; font-weight:600; padding:12px 19px; border-radius:10px; }

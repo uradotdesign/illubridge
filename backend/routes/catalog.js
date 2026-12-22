@@ -1,5 +1,7 @@
 const { isObjectIdOrHexString } = require('mongoose');
 const { isSvg } = require('../validation');
+const { etag } = require('./revisions');
+const collation = { locale: 'en', strength: 2 };
 const sorts = { featured: { _id: 1 }, newest: { _id: -1 }, title: { title: 1, _id: 1 } };
 const pageSize = 24;
 
@@ -17,7 +19,7 @@ module.exports = function catalog(Svg) {
       if (keys.length > 100 || !keys.every(isObjectIdOrHexString)) {
         return res.status(400).json({ error: 'Invalid selection' });
       }
-      filter._id = { $in: keys };
+      filter._id = { $in: [...new Set(keys.map(id => id.toLowerCase()))] };
     }
     if (category) filter.category = category;
     // Literal terms, each of which can match a different field.
@@ -29,14 +31,27 @@ module.exports = function catalog(Svg) {
       });
     }
     const [items, total, topics] = await Promise.all([
-      Svg.find(filter).select('svg key title category description tags credit license')
-        .collation({ locale: 'en', strength: 2 }).sort(sorts[sort]).skip((Number(page) - 1) * pageSize)
+      Svg.find(filter).select('svg key title category description tags credit license __v')
+        .collation(collation).sort(sorts[sort]).skip((Number(page) - 1) * pageSize)
         .limit(pageSize).lean(),
-      Svg.countDocuments(filter),
-      Svg.distinct('category', { svg: { $type: 'string', $ne: '' } }),
+      Svg.countDocuments(filter).collation(collation),
+      Svg.distinct('category', { svg: { $type: 'string', $ne: '' } }).collation(collation),
     ]);
     // Legacy records can contain markup outside the static export profile.
-    for (const item of items) item.exportable = isSvg(item.svg);
-    res.json({ items, total, topics: topics.filter(Boolean).sort() });
+    for (const item of items) {
+      item.exportable = isSvg(item.svg);
+      item.etag = etag(item);
+      delete item.__v;
+    }
+    const result = { items, total, topics: topics.filter(Boolean).sort() };
+    // Never interpret filtered-out bookmarks or a partial page as deleted artwork.
+    const requested = filter._id?.$in;
+    if (requested && !q.trim() && !category && page === '1' && total < requested.length) {
+      const ids = items.length === total ? items.map(item => item._id) : await Svg.distinct('_id', filter);
+      const available = new Set(ids.map(String));
+      result.unavailable = requested.filter(id => !available.has(id.toLowerCase()));
+    }
+    res.json(result);
   };
 };
+module.exports.collation = collation;

@@ -29,7 +29,7 @@ The optional seed command adds the 12 original SVGs in `backend/library` to the 
 
 - Press `/` to search titles, descriptions, tags and topics. Search terms, sorting and topic filters persist in the URL.
 - Open a card and use the arrow keys to browse the loaded results. Escape closes the preview. Copy link includes the current accent color.
-- Bookmark up to 100 illustrations per browser. Download all exports the saved set, including items outside the current filter. Preview-only files are excluded.
+- Bookmark up to 100 illustrations per browser. Bookmarks and color choices sync across tabs on the same origin. The unfiltered Saved page lets you remove unavailable bookmarks. Download all exports the saved set with the accent color selected when the export started. Preview-only files are excluded.
 - In `/manage`, select a static SVG, enter a title and topic, and add tags, alt text, creator and license details. The editor uses the server write token entered for this session. It does not persist that token in browser storage. Use HTTPS outside localhost.
 - Use `#ff6037` for editable accents in the source artwork. Use presentation attributes instead of CSS classes, embed a viewBox, and convert fonts to outlines. Only a static subset of SVG is accepted. The editor limits files to 250 KiB within the 256 KiB request limit.
 - Confirm distribution rights and set each illustration’s license before public release. The starter set has no assigned license.
@@ -56,6 +56,8 @@ The optional seed command adds the 12 original SVGs in `backend/library` to the 
 | DELETE | `/svgs/delete/:id` | Deleted document |
 
 The catalog accepts `q`, `category`, `sort` (featured, newest or title), `page` (starting at 1) and `ids` (up to 100 comma-separated MongoDB IDs). Results include at most 24 items. The separate `/svgs` list retains its cursor API. When that response includes `X-Next-Cursor`, request `/svgs?after=<cursor>` to continue.
+
+Each catalog item includes an `etag`. Single-record reads and successful saves also return it in the `ETag` response header. Send that value, including its quotes, as `If-Match` on updates and deletions. If another editor saved or deleted the illustration first, the API returns 412 and leaves the newer version intact. The web editor keeps the draft open so you can copy your changes before reloading. Older clients that omit the header still write unconditionally.
 
 All writes require `Authorization: Bearer <token>`. POST and PUT require `Content-Type: application/json` with a body up to 256 KiB, for example
 

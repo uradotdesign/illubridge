@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { URL } from 'node:url';
-import { unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from 'fflate';
 
 const art = {
   _id: '0123456789abcdef01234567', title: 'Secure mail', tags: ['email'], category: 'Privacy',
@@ -119,4 +119,76 @@ test('editor handles rejected credentials and does not persist the token', async
   await expect(page.getByRole('alert')).toContainText('incorrect');
   await page.reload();
   await expect(page.getByLabel('Write token')).toHaveValue('');
+});
+
+test('editor keeps local changes until the editor discards a stale draft', async ({ page }) => {
+  const original = { ...art, etag: '"' + art._id + '-0"' };
+  const updated = { ...art, title: 'Revised mail', etag: '"' + art._id + '-1"' };
+  let current = original;
+  let attemptedRevision;
+  await page.route(pattern, route => route.fulfill({ json: payload([current]) }));
+  await page.route('**/svgs/update/*', route => {
+    attemptedRevision = route.request().headers()['if-match'];
+    current = updated;
+    return route.fulfill({ status: 412, json: { error: 'This illustration changed.' } });
+  });
+  await page.goto('/manage');
+  await page.getByRole('button', { name: original.title }).click();
+  const title = page.getByLabel('Title');
+  await title.fill('Local draft');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByRole('button', { name: 'New illustration' }).click();
+  await expect(title).toHaveValue('Local draft');
+  await page.getByLabel('Write token').fill('test-only');
+  await page.getByText('Save illustration').click();
+  await expect(page.getByRole('alert')).toContainText('changed');
+  expect(attemptedRevision).toBe(original.etag);
+  await expect(title).toHaveValue('Local draft');
+  await page.getByRole('button', { name: 'Discard draft and reload' }).click();
+  await expect(title).toHaveValue(updated.title);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('saved items stay in sync across tabs and missing items can be removed', async ({ page, context }) => {
+  let deleted = false;
+  await context.route(pattern, route => {
+    const ids = new URL(route.request().url()).searchParams.get('ids')?.split(',');
+    const result = payload([art, second].filter(item =>
+      (!ids || ids.includes(item._id)) && !(deleted && item === art)));
+    if (deleted && ids?.includes(art._id)) result.unavailable = [art._id];
+    return route.fulfill({ json: result });
+  });
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.goto('/saved');
+  await page.getByLabel('Save Secure mail').click();
+  await expect(other.getByLabel('Open Secure mail')).toBeVisible();
+  await page.getByLabel('Save Backup').click();
+  await expect(other.getByLabel('Open Backup')).toBeVisible();
+  deleted = true;
+  await other.reload();
+  await other.getByRole('button', { name: 'Remove unavailable bookmarks' }).click();
+  await expect(other.getByLabel('Open Backup')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Saved 1' })).toBeVisible();
+  await expect(page.getByLabel('Save Backup')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a ZIP keeps its initial accent and includes every batch', async ({ page }) => {
+  const items = Array.from({ length: 25 }, (_, i) => ({
+    ...art, _id: String(i + 1).padStart(24, '0'), key: 'mail-' + i,
+  }));
+  await page.addInitScript(ids => globalThis.localStorage.setItem('illubridge:saved', JSON.stringify(ids)), items.map(item => item._id));
+  let exporting = false;
+  await page.route(pattern, async route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (exporting && !params.has('page')) await page.getByLabel('Blue').click();
+    const subset = items.filter(item => params.get('ids').split(',').includes(item._id));
+    await route.fulfill({ json: payload(subset.slice(0, 24), subset.length) });
+  });
+  await page.goto('/saved');
+  await expect(page.locator('article')).toHaveCount(24);
+  exporting = true;
+  const files = unzipSync(await file(page, page.getByText('Download all')));
+  expect(Object.keys(files)).toHaveLength(26);
+  expect(strFromU8(files['mail-24.svg'])).toContain('#ff6037');
 });

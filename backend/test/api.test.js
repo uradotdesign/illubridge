@@ -15,11 +15,12 @@ async function client(t, options) {
   await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = 'http://127.0.0.1:' + server.address().port;
-  return (path, method = 'GET', body, auth) => fetch(base + path, {
+  return (path, method = 'GET', body, auth, headers) => fetch(base + path, {
     method,
     headers: {
       'Content-Type': 'application/json',
       ...(auth && { Authorization: 'Bearer ' + auth }),
+      ...headers,
     },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
@@ -66,14 +67,14 @@ test('catalog rejects invalid pagination, sort keys and selections', async t => 
 
 test('update targets the requested record and only sets the SVG field', async t => {
   let args;
-  const model = { findByIdAndUpdate: async (...params) => {
+  const model = { findOneAndUpdate: async (...params) => {
     args = params;
     return { _id: id, svg };
   } };
   const request = await client(t, { model, writeToken: token });
   const response = await request('/svgs/update/' + id, 'PUT', { svg, extra: true }, token);
   assert.deepEqual(await response.json(), { _id: id, svg });
-  assert.deepEqual(args, [id, { $set: { svg } }, { returnDocument: 'after', runValidators: true }]);
+  assert.deepEqual(args, [{ _id: id }, { $set: { svg }, $inc: { __v: 1 } }, { returnDocument: 'after', runValidators: true }]);
 });
 
 test('database errors return a generic JSON response', async t => {
@@ -128,9 +129,15 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
   assert.equal(filtered.items[0].exportable, true);
   assert.equal(filtered.items[0].key, 'two-factor');
   assert.equal((await catalog('q=.*')).total, 0);
+  const lowerCase = await catalog('category=accounts');
+  assert.equal(lowerCase.total, lowerCase.items.length);
+  assert.equal(lowerCase.total, 2);
   assert.equal((await catalog('ids=')).total, 0);
   const id = filtered.items[0]._id;
   assert.equal((await catalog('ids=' + id)).total, 1);
+  const selection = [id, _id, ...all.map(item => item._id)].join(',');
+  assert.deepEqual((await catalog('ids=' + selection)).unavailable, [_id]);
+  assert.equal((await catalog('ids=' + selection + '&category=Accounts')).unavailable, undefined);
   const groups = await (await request('/svgs/topics')).json();
   assert.equal(groups.find(g => g._id === 'Accounts').total, 2);
   const changes = { svg, title: 'Edited phone', tags: ['OTP', '  otp '], key: 'ignored' };
@@ -141,4 +148,18 @@ test('MongoDB CRUD and pagination', { skip: !process.env.TEST_MONGODB_URI }, asy
   assert.equal(preserved.title, changes.title);
   assert.deepEqual(preserved.tags, ['otp']);
   assert.equal(preserved.key, 'two-factor');
+
+  const version = { 'If-Match': preserved.etag };
+  const results = await Promise.all(['First', 'Second'].map(title =>
+    request('/svgs/update/' + id, 'PUT', { svg, title }, token, version)));
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 412]);
+  const winner = results.find(r => r.status === 200);
+  const latest = await winner.json();
+  assert.notEqual(winner.headers.get('etag'), preserved.etag);
+  assert.equal((await request('/svgs/delete/' + id, 'DELETE', undefined, token, version)).status, 412);
+  const fresh = await request('/svgs/get/' + id);
+  assert.equal((await fresh.json()).title, latest.title);
+  assert.equal(fresh.headers.get('etag'), winner.headers.get('etag'));
+  assert.equal((await request('/svgs/delete/' + id, 'DELETE', undefined, token,
+    { 'If-Match': fresh.headers.get('etag') })).status, 200);
 });

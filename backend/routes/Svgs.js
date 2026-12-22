@@ -3,6 +3,7 @@ const express = require('express');
 const { isObjectIdOrHexString } = require('mongoose');
 const { readArtwork } = require('../validation');
 const catalog = require('./catalog');
+const { etag, matchRevision, conflict } = require('./revisions');
 const pageSize = 24;
 
 module.exports = function svgRoutes(Svg, token) {
@@ -27,8 +28,10 @@ module.exports = function svgRoutes(Svg, token) {
     next();
   }
 
-  function sendRecord(res, record) {
+  function sendRecord(req, res, record) {
+    if (!record && req.get('If-Match') !== undefined) return conflict(res);
     if (!record) return res.status(404).json({ error: 'SVG not found' });
+    if (req.method !== 'DELETE') res.set('ETag', etag(record));
     res.json(record);
   }
 
@@ -48,7 +51,7 @@ module.exports = function svgRoutes(Svg, token) {
       { $group: { _id: '$category', total: { $sum: 1 }, cover: { $first: '$svg' } } },
       { $sort: { _id: 1 } },
       { $limit: 100 },
-    ]);
+    ]).collation(catalog.collation);
     res.json(groups);
   });
 
@@ -64,25 +67,25 @@ module.exports = function svgRoutes(Svg, token) {
   });
 
   router.get('/get/:id', async (req, res) => {
-    sendRecord(res, await Svg.findById(req.params.id));
+    sendRecord(req, res, await Svg.findById(req.params.id));
   });
 
   router.post('/new', authorize, ...body, async (req, res) => {
     const record = await Svg.create(req.artwork);
-    res.status(201).json(record);
+    sendRecord(req, res.status(201), record);
   });
 
-  router.put('/update/:id', authorize, ...body, async (req, res) => {
-    const updated = await Svg.findByIdAndUpdate(
-      req.params.id,
-      { $set: req.artwork },
+  router.put('/update/:id', authorize, matchRevision, ...body, async (req, res) => {
+    const updated = await Svg.findOneAndUpdate(
+      req.target,
+      { $set: req.artwork, $inc: { __v: 1 } },
       { returnDocument: 'after', runValidators: true },
     );
-    sendRecord(res, updated);
+    sendRecord(req, res, updated);
   });
 
-  router.delete('/delete/:id', authorize, async (req, res) => {
-    sendRecord(res, await Svg.findByIdAndDelete(req.params.id));
+  router.delete('/delete/:id', authorize, matchRevision, async (req, res) => {
+    sendRecord(req, res, await Svg.findOneAndDelete(req.target));
   });
 
   return router;

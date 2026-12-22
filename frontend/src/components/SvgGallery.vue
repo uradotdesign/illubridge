@@ -29,6 +29,7 @@ const total = ref(0);
 const loading = ref(true);
 const failed = ref(false);
 const exporting = ref(false);
+const unavailable = ref([]);
 const selected = ref(null);
 const index = computed(() => records.value.findIndex(item => item._id === selected.value?._id));
 let currentPage = 0;
@@ -42,7 +43,10 @@ async function load(append = false) {
   loading.value = true;
   failed.value = false;
   const page = append ? currentPage + 1 : 1;
-  if (!append) records.value = [];
+  if (!append) {
+    records.value = [];
+    unavailable.value = [];
+  }
   try {
     const params = { q: query.value.trim(), category: category.value, sort: sort.value, page };
     if (isSaved) params.ids = savedIds.value;
@@ -51,6 +55,7 @@ async function load(append = false) {
     records.value.push(...result.items);
     total.value = result.total;
     topics.value = result.topics;
+    if (!append) unavailable.value = result.unavailable || [];
     currentPage = page;
   } catch {
     if (!request.signal.aborted) failed.value = true;
@@ -106,6 +111,9 @@ function step(offset) {
 function reset() {
   query.value = '';
   choose('');
+}
+function removeUnavailable() {
+  saved.value = saved.value.filter(id => !unavailable.value.includes(id));
 }
 function shortcut(event) {
   if (selected.value && !event.target.matches('input, select')) {
@@ -179,6 +187,10 @@ onUnmounted(() => {
     </div>
   </div>
   <span class="sr" role="status">{{ loading ? 'Loading illustrations' : total + ' illustrations' }}</span>
+  <p v-if="isSaved && unavailable.length" class="missing-saved">
+    {{ unavailable.length }} saved {{ unavailable.length === 1 ? 'illustration is' : 'illustrations are' }} no longer available.
+    <button class="outline" @click="removeUnavailable">Remove unavailable bookmarks</button>
+  </p>
   <div class="gallery" :class="{compact}" :aria-busy="loading">
     <article v-for="item in records" :key="item._id">
       <button class="open-art" :aria-label="'Open ' + item.title" @click="router.push({query:{...route.query, art:item._id}})">
@@ -206,6 +218,7 @@ onUnmounted(() => {
     <template v-else-if="query || category">
       <h2>No matching illustrations</h2><button class="outline" @click="reset">Clear filters</button>
     </template>
+    <template v-else-if="isSaved"><RouterLink class="primary" to="/">Browse illustrations</RouterLink></template>
     <template v-else><h2>No illustrations yet.</h2><RouterLink class="outline" to="/manage">Manage library</RouterLink></template>
   </div>
   <button v-else-if="records.length && records.length < total" class="outline more" :disabled="loading" @click="load(true)">

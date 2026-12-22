@@ -11,14 +11,26 @@ export function notify(message) {
 function preference(name, fallback, valid) {
   const key = 'illubridge:' + name;
   const state = ref(fallback);
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
-    if (valid(value)) state.value = value;
-  } catch { /* No storage available. Keep the session usable. */ }
+  let syncing = false;
+  function restore(raw) {
+    const value = raw === null ? fallback : JSON.parse(raw);
+    if (!valid(value)) return;
+    syncing = true;
+    state.value = value;
+    syncing = false;
+  }
+  try { restore(localStorage.getItem(key)); }
+  catch { /* No storage available. Keep the session usable. */ }
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { restore(localStorage.getItem(key)); }
+    catch { /* Ignore broken or unavailable entries. */ }
+  });
   watch(state, value => {
+    if (syncing) return;
     try { localStorage.setItem(key, JSON.stringify(value)); }
     catch { notify('Your preferences will only last for this session.'); }
-  });
+  }, { flush: 'sync' });
   return state;
 }
 
@@ -34,7 +46,7 @@ export function toggleSaved(id) {
     saved.value = saved.value.filter(key => key !== id);
     notify('Removed from saved');
   } else {
-    if (saved.value.length >= 100) return notify('Remove an illustration to save more than 100.');
+    if (saved.value.length >= 100) return notify('You can save up to 100 illustrations. Remove one to make room.');
     saved.value = [id, ...saved.value];
     notify('Saved on this device');
   }
@@ -53,8 +65,8 @@ export function normalize(item) {
     svg: item.svg.replace(/^\s*<svg\b(?![^>]*\sxmlns\s*=)/, '<svg xmlns="http://www.w3.org/2000/svg"') };
 }
 
-export function recolor(svg) {
-  return svg.replace(/#ff6037\b/gi, accent.value);
+export function recolor(svg, color = accent.value) {
+  return svg.replace(/#ff6037\b/gi, color);
 }
 
 export function imageSource(svg) {

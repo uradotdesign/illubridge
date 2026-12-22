@@ -9,7 +9,7 @@ export const pages = {
   '/saved': ['Saved illustrations', 'View bookmarks stored on this device and download a collection as a ZIP.'],
   '/manage': ['Manage illustrations', 'Upload and edit artwork in the Illubridge library.'],
   '/packs': ['Illustration packs', 'Browse themed illustration packs for accounts, privacy, smart homes and more. Customize colors and export SVG or PNG files with credits.'],
-  '/packs/new': ['Create a pack', 'Select your saved illustrations to share or download together.'],
+  '/packs/new': ['Create a pack', 'Mix artwork from across the library. Choose an accent color, arrange the illustrations and print a sheet or download a ZIP.'],
   '/packs/mine': ['My pack', 'View a collection stored in this browser.'],
   '/packs/shared': ['Shared pack', 'Explore a shared selection of illustrations and save or download your favorites.'],
   ...Object.fromEntries(packs.map(pack => [packPath(pack), [pack.title + ' illustrations', pack.description]])),

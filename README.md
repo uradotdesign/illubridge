@@ -23,7 +23,7 @@ npm run dev
 
 Visit the URL printed by Vite. The development server proxies `/svgs` to port 3000. If you change the backend port, set `ILLUBRIDGE_API_PORT` to the same number in `frontend/.env.development.local`. The existing `npm run serve` command still starts Vite.
 
-The optional seed command adds the 48 original SVGs in `backend/library` to the configured database. It only inserts missing keys, preserving edits and unrelated records. Running it after deleting a starter illustration restores that illustration. These files are a new collection, separate from the old hosted database.
+The optional seed command adds the 60 original SVGs in `backend/library` to the configured database. It only inserts missing keys, preserving edits and unrelated records. Running it after deleting a starter illustration restores that illustration. These files are a new collection, separate from the old hosted database.
 
 ## Library controls
 
@@ -31,10 +31,12 @@ The optional seed command adds the 48 original SVGs in `backend/library` to the 
 - Open a card and use the arrow keys to browse the loaded results. Escape closes the preview. Shuffle picks from all matching results, including later pages.
 - Choose Full page for a permanent illustration URL and related artwork. Copy link includes the current accent color. The guide at `/guide` includes a live preview.
 - Enter a six-digit hex color or choose a swatch. PNG exports support custom widths from 32 to 4096 pixels, transparent backgrounds and three solid backgrounds.
-- Open `/packs` to search eight themed sets by pack name, illustration title or tag. Each starter illustration belongs to one pack. You can also create a custom selection from Saved.
+- Open `/packs` to search ten themed sets by pack name, illustration title or tag. Each starter illustration belongs to one pack.
+- Create a pack at `/packs/new` with or without bookmarks. Add artwork searches the full catalog and keeps picks across topic changes and pages. Applying a selection changes only the current pack. Drag rows in Arrange or use the arrow controls to change the order in saved packs, links, sheets and archives.
 - Save pack stores a name, selection and accent in this browser. My packs holds up to 50 sets of up to 100 illustrations each. Open a set to rename it, adjust its color, add bookmarks or narrow the selection. Update pack saves the changes. Removing a pack keeps bookmarks intact. Clearing site data removes both.
 - Copy link shares up to 100 public artwork IDs and the accent in the URL fragment. The name stays local. Anyone with the link can view the current artwork. Opening it applies the accent and leaves bookmarks unchanged until the recipient chooses Bookmark.
 - Download ZIP exports SVG files and credits. Open the adjacent arrow for PNGs with a preset or custom width and background. The browser renders one image at a time. Cancel export stops the job without downloading a partial archive.
+- Print sheet previews the selected downloadable illustrations in groups of six with credits. Edit the sheet title independently, then choose Print or save PDF to use the browser’s print dialog. The layout is designed for portrait A4 and US Letter.
 - Bookmark up to 100 illustrations per browser. Bookmarks and color choices sync across tabs on the same origin. The unfiltered Saved page lets you remove unavailable bookmarks. Download all exports the saved set with the accent color selected when the export started. Preview-only files are excluded.
 - In `/manage`, drop or select a static SVG, enter a title and topic, and add tags, alt text, creator and license details. Press Enter or comma to add a tag. The editor uses the server write token entered for this session. It does not persist that token in browser storage. Use HTTPS outside localhost.
 - Use `#ff6037` for editable accents in the source artwork. Use presentation attributes instead of CSS classes, embed a viewBox, and convert fonts to outlines. Only a static subset of SVG is accepted. The editor limits files to 250 KiB within the 256 KiB request limit.

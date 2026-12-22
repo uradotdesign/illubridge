@@ -29,10 +29,13 @@ onMounted(async () => {
       <h2>Collect and credit</h2>
       <p>Bookmark illustrations, then open <RouterLink to="/saved">Saved</RouterLink> to download the set with a credits file. Check the license for each item before sharing it. Bookmarks live in this browser.</p>
       <h2>Build and share a pack</h2>
-      <p>Start with a <RouterLink to="/packs">themed pack</RouterLink> or <RouterLink to="/packs/new">choose from your bookmarks</RouterLink>. Use the checkboxes to pick artwork. Open any preview to inspect the details without changing the selection.</p>
+      <p>Start with a <RouterLink to="/packs">themed pack</RouterLink> or <RouterLink to="/packs/new">build your own</RouterLink>. Choose from your bookmarks or search the full library with Add artwork. You can switch topics and pages without losing your picks.</p>
+      <p>Use the checkboxes to choose what to include. Select Arrange to drag the illustrations into order. On a keyboard, focus a row and press the up or down arrow. Choose Apply order when you’re done.</p>
       <p>Choose Save pack to keep your selection and color in <RouterLink to="/packs?view=mine">My packs</RouterLink>. Reopen it to change its name, add bookmarks or refine the selection. Choose Update pack to keep your changes.</p>
       <p>Download ZIP exports editable SVGs. Use the arrow beside it to choose PNG, set a width and preview the background for the whole pack.</p>
       <p>Copy link includes the selected artwork IDs and accent color. Anyone with the link can see that selection. The link loads current artwork, so edits and removals affect what recipients see. Download a ZIP to keep a copy of the files as they are today.</p>
+      <h2>Print a handout</h2>
+      <p>Choose Print sheet for a preview with up to six illustrations per page. Edit the heading without renaming your pack. Choose Print or save PDF to open your browser’s print dialog. Each illustration keeps its credit and license information.</p>
       <h2>Prepare a new SVG</h2>
       <p>Editors can <RouterLink to="/manage">upload artwork</RouterLink> with a write token. Outline text, remove scripts and external images, and apply fills and strokes directly to paths. Use <code>#ff6037</code> in the source for editable color.</p>
     </div>

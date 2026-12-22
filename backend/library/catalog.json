@@ -686,5 +686,191 @@
       "quiet"
     ],
     "description": "A crescent moon and stars float beside a tilted notification bell."
+  },
+  {
+    "key": "online-course",
+    "title": "Online course",
+    "category": "Devices",
+    "tags": [
+      "school",
+      "classroom",
+      "education",
+      "laptop",
+      "lesson",
+      "learning",
+      "course"
+    ],
+    "description": "A graduation cap rests on the corner of a laptop showing a video lesson."
+  },
+  {
+    "key": "digital-notes",
+    "title": "Digital notes",
+    "category": "Data",
+    "tags": [
+      "school",
+      "education",
+      "tablet",
+      "notes",
+      "pencil",
+      "lesson",
+      "writing"
+    ],
+    "description": "A striped stylus draws a line on a tablet beside a bookmarked page."
+  },
+  {
+    "key": "classroom-code",
+    "title": "Classroom invitation",
+    "category": "Accounts",
+    "tags": [
+      "school",
+      "invite",
+      "classroom",
+      "code",
+      "student",
+      "access",
+      "login",
+      "ticket"
+    ],
+    "description": "A classroom entry ticket is tucked into a sealed envelope."
+  },
+  {
+    "key": "study-group",
+    "title": "Study group",
+    "category": "Networks",
+    "tags": [
+      "student",
+      "group",
+      "school",
+      "teamwork",
+      "classroom",
+      "collaboration",
+      "people"
+    ],
+    "description": "Three students appear in separate windows of a shared workspace."
+  },
+  {
+    "key": "class-schedule",
+    "title": "Class schedule",
+    "category": "Privacy",
+    "tags": [
+      "school",
+      "timetable",
+      "schedule",
+      "calendar",
+      "lesson",
+      "private",
+      "events"
+    ],
+    "description": "A desk calendar with two marked dates has a small lock at its corner."
+  },
+  {
+    "key": "false-source",
+    "title": "Misleading sources",
+    "category": "Threats",
+    "tags": [
+      "school",
+      "misinformation",
+      "source",
+      "fact",
+      "check",
+      "education",
+      "news",
+      "search"
+    ],
+    "description": "A magnifying glass reveals a question mark over a pair of articles."
+  },
+  {
+    "key": "gamepad",
+    "title": "Game controller",
+    "category": "Devices",
+    "tags": [
+      "controller",
+      "console",
+      "buttons",
+      "game",
+      "play",
+      "arcade",
+      "gaming"
+    ],
+    "description": "A wired controller with thumb sticks, a directional pad and four buttons."
+  },
+  {
+    "key": "voice-chat",
+    "title": "Voice chat",
+    "category": "Networks",
+    "tags": [
+      "voice",
+      "headset",
+      "online",
+      "team",
+      "chat",
+      "game",
+      "microphone",
+      "headphones"
+    ],
+    "description": "A gaming headset with a boom microphone surrounds a speech bubble."
+  },
+  {
+    "key": "player-card",
+    "title": "Player profile",
+    "category": "Accounts",
+    "tags": [
+      "game",
+      "player",
+      "profile",
+      "avatar",
+      "account",
+      "rank",
+      "medal",
+      "score"
+    ],
+    "description": "A player card shows a smiling robot avatar and a star medal."
+  },
+  {
+    "key": "game-save",
+    "title": "Game save",
+    "category": "Data",
+    "tags": [
+      "gaming",
+      "level",
+      "progress",
+      "memory",
+      "storage",
+      "cartridge",
+      "save",
+      "data"
+    ],
+    "description": "A game cartridge carries a progress bar and a small pixel heart."
+  },
+  {
+    "key": "party-invite",
+    "title": "Private lobby",
+    "category": "Privacy",
+    "tags": [
+      "game",
+      "lobby",
+      "party",
+      "friends",
+      "chat",
+      "invite",
+      "private",
+      "lock"
+    ],
+    "description": "A locked game lobby lists three player slots and an invitation button."
+  },
+  {
+    "key": "report-player",
+    "title": "Report a player",
+    "category": "Threats",
+    "tags": [
+      "game",
+      "report",
+      "chat",
+      "flag",
+      "safety",
+      "bullying",
+      "moderation"
+    ],
+    "description": "A warning flag stands beside a chat window with a crossed-out message."
   }
 ]

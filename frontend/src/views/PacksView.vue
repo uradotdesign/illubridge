@@ -66,8 +66,8 @@ watch(mine, active => {
     <p v-if="personal.length">These packs and their colors are stored in this browser. Removing one keeps your bookmarks intact.</p>
     <div v-else class="empty">
       <h2>Keep a selection for later</h2>
-      <p>Open a pack, pick your illustrations and choose Save pack to keep it here.</p>
-      <RouterLink class="outline" to="/packs">Explore packs</RouterLink>
+      <p>Pick illustrations from across the library and choose Save pack to keep them here.</p>
+      <RouterLink class="outline" to="/packs/new">Build your first pack</RouterLink>
     </div>
     <article v-for="pack in personal" :key="pack.id">
       <RouterLink :to="'/packs/mine#' + pack.id">
@@ -90,8 +90,8 @@ watch(mine, active => {
   </div>
   <div v-else-if="!groups.length" class="empty">
     <h2>No curated packs available</h2>
-    <p>Bookmark illustrations in the library to assemble your own set.</p>
-    <RouterLink class="outline" to="/">Browse illustrations</RouterLink>
+    <p>Choose artwork from the library to assemble your own set.</p>
+    <RouterLink class="outline" to="/packs/new">Choose illustrations</RouterLink>
   </div>
   <div v-else-if="!results.length" class="empty">
     <h2>No matching packs</h2>
